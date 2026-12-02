@@ -14,7 +14,6 @@ from questionnaire.test_calc_baseline import post_scenario
 from questionnaire.test_factor_standards import _InventoryCase, defra
 
 DEFRA_GAS = Decimal('2.06672')       # the 2025 edition seeded by _InventoryCase
-CATALOGUE_GAS = Decimal('2.02')
 
 
 class _Case(_InventoryCase):
@@ -47,18 +46,21 @@ class SameFactorEverywhereTests(_Case):
                    chat.calculated_co2e_kg):
             self.assertEqual(kg, Decimal('206.6720'))                    # 100 m³ × 2.06672
 
-    def test_a_catalogue_inventory_keeps_the_catalogue_everywhere(self):
+    def test_a_catalogue_inventory_uses_one_row_everywhere(self):
+        # The catalogue source natural gas is calculated with the official factor of the year (DEFRA 2025),
+        # owner's decision of 2026-12-03: the same row whichever way the amount comes in.
         post_scenario(self.client, self.report, gas='100 m³')
         questionnaire = EmissionEntry.objects.get(inventory=self.report, emission_factor__slug='natural-gas-m3')
         form = self.post_form('natural-gas-m3')
         chat, _ = self.chat()
+        official = EmissionFactor.objects.get(slug='natural-gas-m3', standard='defra', year=2025)
         self.assertEqual({questionnaire.emission_factor_id, form.data['emission_factor'], chat.emission_factor_id},
-                         {self.catalogue('natural-gas-m3').pk})
-        self.assertEqual(chat.calculated_co2e_kg, Decimal('202.0000'))   # 100 m³ × 2.02, unchanged
+                         {official.pk})
+        self.assertEqual(chat.calculated_co2e_kg, Decimal('206.6720'))   # 100 m³ × 2.06672
 
     def test_regression_guard_natural_gas_on_the_catalogue(self):
         r = self.post_form('natural-gas-m3', quantity=10000)
-        self.assertEqual(EmissionEntry.objects.get(pk=r.data['id']).calculated_co2e_kg, Decimal('20200.0000'))
+        self.assertEqual(EmissionEntry.objects.get(pk=r.data['id']).calculated_co2e_kg, Decimal('20667.2000'))
 
     def test_the_form_refuses_a_source_the_standard_does_not_publish(self):
         self.choose('std_defra')                                          # no DEFRA diesel row here
@@ -81,7 +83,7 @@ class SameFactorEverywhereTests(_Case):
         CarbonReport.objects.create(company=self.company, created_by=self.user, reporting_year=2025)
         chat, err = self.chat()
         self.assertIsNone(err)
-        self.assertEqual(chat.emission_factor.standard, '')               # read by no inventory: company level
+        self.assertIsNone(chat.inventory_id)                              # read by no inventory: company level
         named, _ = self.chat(self.report)
         self.assertEqual(named.emission_factor.standard, 'defra')
 
@@ -123,7 +125,12 @@ class FactorListTests(_Case):
         self.assertIn('turkey-grid-distribution', {r[0] for r in rows})   # the national grid stays
 
     def test_the_list_of_a_catalogue_inventory_is_the_catalogue(self):
-        self.assertEqual(self.slugs(f'?inventory_id={self.report.pk}'), self.slugs())
+        # The same catalogue rows; a source calculated with the official factor of the inventory year (2025)
+        # states that factor, so the form shows the number its entry is saved with.
+        listed, plain = self.slugs(f'?inventory_id={self.report.pk}'), self.slugs()
+        self.assertEqual({r[:2] for r in listed}, {r[:2] for r in plain})
+        self.assertIn(('natural-gas-m3', '', DEFRA_GAS), listed)
+        self.assertIn(('natural-gas-m3', '', Decimal('2.020000')), plain)
 
     def test_another_companys_inventory_changes_nothing(self):
         from companies.models import Company
@@ -141,7 +148,7 @@ class StandardChosenLaterTests(_Case):
 
     def test_choosing_the_standard_moves_the_outside_entries_to_it(self):
         gas, diesel = self.post_form('natural-gas-m3'), self.post_form('diesel')
-        self.assertEqual(EmissionEntry.objects.get(pk=gas.data['id']).calculated_co2e_kg, Decimal('202.0000'))
+        self.assertEqual(EmissionEntry.objects.get(pk=gas.data['id']).calculated_co2e_kg, Decimal('206.6720'))
         r = self.client.patch(f'/api/questionnaire/{self.report.id}/step/',
                               {'step': 'D1', 'data': {'ef_database': 'std_defra'}}, format='json')
         self.assertEqual(r.status_code, 200, r.content)
@@ -189,7 +196,7 @@ class ChatTests(_Case):
 class StandardChangedTests(_Case):
     def test_changing_the_standard_recalculates_the_answers_at_once(self):
         post_scenario(self.client, self.report, gas='100 m³')
-        self.assertEqual(self.gas_kg(), [Decimal('202.0000')])
+        self.assertEqual(self.gas_kg(), [Decimal('206.6720')])
         r = self.client.patch(f'/api/questionnaire/{self.report.id}/step/',
                               {'step': 'D1', 'data': {'ef_database': 'std_defra'}}, format='json')
         self.assertEqual(r.status_code, 200, r.content)
@@ -206,11 +213,15 @@ class FormFactorListTests(_Case):
     def test_the_only_inventory_of_the_year_decides(self):
         self.choose('std_defra')
         self.assertEqual(self.gas('?entry_year=2025'), {DEFRA_GAS})
-        self.assertEqual(self.gas('?entry_year=2024'), {CATALOGUE_GAS})       # no inventory that year
+        self.assertEqual(self.gas('?entry_year=2024'), {Decimal('2.04542')})   # no inventory that year: the catalogue,
+                                                                              # on the official factor of 2024
 
     def test_several_inventories_in_the_year_leave_the_catalogue(self):
         self.choose('std_defra')
         CarbonReport.objects.create(company=self.company, created_by=self.user, reporting_year=2025)
-        self.assertEqual(self.gas('?entry_year=2025'), {CATALOGUE_GAS})
+        # No inventory holds the entry: the catalogue, whose gas source states and uses the official factor of 2025.
+        self.assertEqual(self.gas('?entry_year=2025'), {DEFRA_GAS})
         r = self.post_form('natural-gas-m3')                                  # and that is what is saved
-        self.assertEqual(EmissionEntry.objects.get(pk=r.data['id']).emission_factor.standard, '')
+        saved = EmissionEntry.objects.get(pk=r.data['id'])
+        self.assertIsNone(saved.inventory_id)
+        self.assertEqual(saved.emission_factor.factor_kg_co2e, DEFRA_GAS)

@@ -67,6 +67,28 @@ class EmissionFactorViewSet(viewsets.ReadOnlyModelViewSet):
             return holding_inventory(company, params.get('entry_year'))
         return None
 
+    def _catalogue_year(self):
+        """The entry year when the list is read for an entry calculated on the platform catalogue (no
+        inventory holds it, or the one that does has no factor standard), else None."""
+        params = self.request.query_params
+        inventory = self._inventory()
+        if inventory is not None:
+            from .entry_standard import inventory_standard_of
+            return None if inventory_standard_of(inventory) else inventory.reporting_year
+        try:
+            return int(params.get('entry_year')) if params.get('entry_year') not in (None, '') else None
+        except (TypeError, ValueError):
+            return None
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        context = self.get_serializer_context()
+        year = self._catalogue_year()
+        if year:
+            from .factor_lookup import catalogue_official_many
+            context['catalogue_official'] = catalogue_official_many(list(queryset), year)
+        return Response(self.get_serializer_class()(queryset, many=True, context=context).data)
+
     def get_queryset(self):
         qs = super().get_queryset()
         inventory = self._inventory()

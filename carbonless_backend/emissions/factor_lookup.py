@@ -344,6 +344,69 @@ def _by_year(rows, year, later=True):
     return earlier[-1] if earlier else (rows[0] if later else None)
 
 
+_CATALOGUE_OFFICIAL = None
+
+
+def _catalogue_official_map():
+    """{"slug|country": standard} — emissions/data/catalogue_official.json, read once."""
+    global _CATALOGUE_OFFICIAL
+    if _CATALOGUE_OFFICIAL is None:
+        import json
+        from pathlib import Path
+        path = Path(__file__).resolve().parent / 'data' / 'catalogue_official.json'
+        _CATALOGUE_OFFICIAL = json.loads(path.read_text(encoding='utf-8'))['rows']
+    return _CATALOGUE_OFFICIAL
+
+
+def catalogue_official(row, year=None):
+    """The official row that stands for the platform-catalogue row `row` in an
+    inventory of `year`, or None when the catalogue value stays.
+
+    Owner's decision, 2026-12-03 (audit/stage9): a catalogue source that an
+    official source publishes is calculated with the official factor of the
+    inventory year — the DEFRA row of the source, or for a row labelled IPCC
+    the IPCC 2006 default with the AR6 GWPs — by the rule of the standards:
+    the edition of the year, else the latest earlier one. The list is data
+    (emissions/data/catalogue_official.json, generated). The catalogue value
+    stays when the source is not listed, when the official source has no row
+    at or before the year, when that row is withheld, and when its unit is
+    not the catalogue row's (another unit is another quantity)."""
+    if row is None or row.standard or row.category == 'electricity':
+        return None
+    standard = _catalogue_official_map().get(f'{row.slug}|{row.country}')
+    if not standard:
+        return None
+    rows = list(EmissionFactor.objects.filter(slug=row.slug, standard=standard, is_active=True).order_by('year', 'pk'))
+    official = _by_year(rows, year, later=len(rows) == 1)
+    if official is None or official.unit != row.unit:
+        return None
+    return official
+
+
+def catalogue_official_many(rows, year=None):
+    """{pk of a catalogue row: its official row of `year`} for the rows that have one — catalogue_official
+    for a whole list, with one query."""
+    listed = {}
+    for row in rows:
+        if not row.standard and row.category != 'electricity':
+            standard = _catalogue_official_map().get(f'{row.slug}|{row.country}')
+            if standard:
+                listed[row.pk] = (row, standard)
+    if not listed:
+        return {}
+    by_key = {}
+    for f in EmissionFactor.objects.filter(slug__in={r.slug for r, _ in listed.values()}, is_active=True).exclude(
+            standard='').order_by('year', 'pk'):
+        by_key.setdefault((f.slug, f.standard), []).append(f)
+    out = {}
+    for pk, (row, standard) in listed.items():
+        editions = by_key.get((row.slug, standard), [])
+        official = _by_year(editions, year, later=len(editions) == 1)
+        if official is not None and official.unit == row.unit:
+            out[pk] = official
+    return out
+
+
 def pick_factor(slug, country=None, year=None):
     """The active default factor of `slug` (and country) for an inventory
     year: that year's row, else the latest earlier one, else the earliest —
@@ -360,14 +423,18 @@ def pick_factor(slug, country=None, year=None):
     the standard first publishes after the inventory year has no factor for
     that inventory and is "not calculated" like any other source the standard
     does not publish. A source the standard holds in a single row is not
-    dated and applies to every year. audit/stage8."""
+    dated and applies to every year. audit/stage8.
+
+    With no standard in force (the platform catalogue), a source that an
+    official source publishes takes the official row of the year — see
+    catalogue_official."""
     standard = active_standard()
     qs = EmissionFactor.objects.filter(slug=slug, is_active=True)
     if country:
         qs = qs.filter(country=country)
     catalogue = _by_year(list(qs.filter(standard='', is_default=True).order_by('year', 'pk')), year)
     if not standard:
-        return catalogue
+        return catalogue_official(catalogue, year) or catalogue
     rows = list(qs.filter(standard=standard).order_by('year', 'pk'))
     # A source with one row under the standard is not dated by edition (the IPCC 2006 defaults per GJ or
     # per kg, a GWP): it holds for every inventory year. A source with a row per edition is.

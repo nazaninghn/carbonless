@@ -32,9 +32,40 @@ class PickFactorStandardTests(_base.TestCase):
         defra('natural-gas-m3', 2020, Decimal('2.02266'))
         defra('natural-gas-m3', 2026, Decimal('2.02633'))
 
-    def test_catalogue_is_unchanged_by_a_standards_rows(self):
+    def test_catalogue_source_takes_the_official_row_of_the_year(self):
+        # Owner's decision, 2026-12-03 (audit/stage9): a catalogue source an official source publishes is
+        # calculated with the official factor of the inventory year, else the latest earlier one.
+        self.assertEqual(pick_factor('natural-gas-m3', 'global', 2025).factor_kg_co2e, Decimal('2.02266'))   # edition 2020
+        self.assertEqual(pick_factor('natural-gas-m3', 'global', 2026).factor_kg_co2e, Decimal('2.02633'))
+        self.assertEqual(pick_factor('natural-gas-m3', 'global').year, 2026)                                # no year: the latest
+        # No official row at or before the year: the catalogue value stays, the amount never disappears.
+        self.assertEqual(pick_factor('natural-gas-m3', 'global', 2019).factor_kg_co2e, Decimal('2.02'))
+        self.assertEqual(pick_factor('natural-gas-m3', 'global', 2019).standard, '')
+
+    def test_catalogue_value_stays_where_nothing_official_stands_for_it(self):
+        from emissions.factor_lookup import catalogue_official
+        # A row of another standard than the one the list names is not taken (the gas row follows DEFRA).
+        EmissionFactor.objects.filter(slug='natural-gas-m3', standard='defra').update(standard='ipcc')
         self.assertEqual(pick_factor('natural-gas-m3', 'global', 2025).factor_kg_co2e, Decimal('2.02'))
-        self.assertEqual(pick_factor('natural-gas-m3', 'global').standard, '')
+        EmissionFactor.objects.filter(slug='natural-gas-m3', standard='ipcc').update(standard='defra')
+        # Another unit is another quantity; a withheld (inactive) row is never taken; grid electricity is not listed.
+        gas = EmissionFactor.objects.get(slug='natural-gas-m3', country='global', standard='')
+        EmissionFactor.objects.filter(slug='natural-gas-m3', standard='defra').update(unit='kwh')
+        self.assertIsNone(catalogue_official(gas, 2025))
+        EmissionFactor.objects.filter(slug='natural-gas-m3', standard='defra').update(unit='m3', is_active=False)
+        self.assertIsNone(catalogue_official(gas, 2025))
+        from emissions.factor_lookup import _catalogue_official_map
+        self.assertFalse([k for k in _catalogue_official_map() if 'grid' in k])
+
+    def test_the_list_of_catalogue_rows_is_the_generated_one(self):
+        import importlib.util, json
+        from pathlib import Path
+        import emissions
+        data = Path(emissions.__file__).resolve().parent / 'data'
+        spec = importlib.util.spec_from_file_location('build_catalogue_official', data / 'build_catalogue_official.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(json.loads((data / 'catalogue_official.json').read_text(encoding='utf-8'))['rows'], mod.build())
 
     def test_standard_uses_the_edition_of_the_year(self):
         with use_standard('defra'):
@@ -42,7 +73,6 @@ class PickFactorStandardTests(_base.TestCase):
             self.assertEqual(pick_factor('natural-gas-m3', 'global', 2024).factor_kg_co2e, Decimal('2.02266'))
             self.assertEqual(pick_factor('natural-gas-m3', 'global', 2026).factor_kg_co2e, Decimal('2.02633'))
             self.assertEqual(pick_factor('natural-gas-m3', 'global', 2030).factor_kg_co2e, Decimal('2.02633'))
-        self.assertEqual(pick_factor('natural-gas-m3', 'global', 2026).factor_kg_co2e, Decimal('2.02'))
 
     def test_standard_never_takes_a_later_edition(self):
         # Owner's decision, 2026-12-02: the edition of the inventory year or the latest earlier one. A year
@@ -114,10 +144,14 @@ class InventoryStandardTests(_InventoryCase):
         self.report.refresh_from_db()
         self.assertEqual(self.report.ef_database, 'std_mix')
 
-    def test_no_standard_keeps_the_regression_number(self):
+    def test_no_standard_uses_the_official_factor_of_the_year(self):
+        # A catalogue inventory (2025): natural gas on the DEFRA 2025 row, 10 000 m3 x 2.06672 (was x 2.02 until
+        # the owner's decision of 2026-12-03); grid electricity unchanged, 50 000 kWh x 0.4199.
         self.choose('DEFRA_TUIK')
         post_scenario(self.client, self.report)
-        self.assertEqual(self.gas_kg(), [Decimal('20200.0000')])
+        self.assertEqual(self.gas_kg(), [Decimal('20667.2000')])
+        kwh = EmissionEntry.objects.filter(inventory=self.report, emission_factor__category='electricity')
+        self.assertEqual([e.calculated_co2e_kg for e in kwh], [Decimal('20995.0000')])
 
     def test_defra_inventory_uses_the_edition_of_its_year(self):
         self.choose('std_defra')
@@ -134,7 +168,7 @@ class InventoryStandardTests(_InventoryCase):
 
     def test_changing_the_standard_recalculates(self):
         post_scenario(self.client, self.report)
-        self.assertEqual(self.gas_kg(), [Decimal('20200.0000')])
+        self.assertEqual(self.gas_kg(), [Decimal('20667.2000')])             # the catalogue: DEFRA 2025 for this source
         self.choose('std_defra')
         sync_step_entries(self.user, self.company, self.report, 'D1')
         self.assertEqual(self.gas_kg(), [Decimal('20667.2000')])
@@ -397,10 +431,10 @@ class ChatEntryStandardTests(_InventoryCase):
         from emissions.factor_lookup import create_entry_from_activity
         return create_entry_from_activity(self.user, self.company, 'natural_gas', 100, 'm3', 2025, 3, inventory=inventory)
 
-    def test_company_level_entry_keeps_the_catalogue(self):
+    def test_company_level_entry_is_on_the_catalogue_with_the_official_factor_of_its_year(self):
         entry, err = self.create(None)
         self.assertIsNone(err)
-        self.assertEqual(entry.calculated_co2e_kg, Decimal('202.0000'))
+        self.assertEqual(entry.calculated_co2e_kg, Decimal('206.6720'))      # 100 m3 x DEFRA 2025
 
     def test_entry_joining_a_defra_inventory_uses_defra(self):
         self.choose('std_defra')

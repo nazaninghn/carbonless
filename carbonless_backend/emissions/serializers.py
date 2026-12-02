@@ -11,6 +11,18 @@ class EmissionFactorSerializer(serializers.ModelSerializer):
         from .duplicates import is_yearly_factor
         return is_yearly_factor(obj)
 
+    def to_representation(self, obj):
+        # The entry form lists the catalogue sources. Where a source is calculated with the official factor
+        # of the entry year (factor_lookup.catalogue_official), the list states that factor, so the form
+        # shows the number its entry is saved with. The row and its id stay the catalogue's.
+        data = super().to_representation(obj)
+        official = (self.context.get('catalogue_official') or {}).get(obj.pk)
+        if official is not None:
+            data['factor_kg_co2e'] = str(official.factor_kg_co2e)
+            data['reference'] = official.reference
+            data['factor_basis'] = {'standard': official.standard, 'year': official.year}
+        return data
+
     class Meta:
         model = EmissionFactor
         fields = '__all__'

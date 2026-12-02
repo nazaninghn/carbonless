@@ -29,17 +29,19 @@ def get_emission_factor(
         return None
 
     if year is None:
-        default = qs.filter(is_default=True).order_by('-year').first()
-        if default:
-            return default
-        return qs.order_by('-year').first()
+        from .factor_lookup import catalogue_official
+        default = qs.filter(is_default=True).order_by('-year').first() or qs.order_by('-year').first()
+        return catalogue_official(default, None) or default
 
     # Year given: find closest <= year
     valid = qs.filter(year__lte=year).order_by('-year').first()
-    if valid:
-        return valid
-    # Fallback: earliest available
-    return qs.order_by('year').first()
+    if not valid:
+        # Fallback: earliest available
+        valid = qs.order_by('year').first()
+    # A catalogue source that an official source publishes takes the official row of the year
+    # (owner's decision, 2026-12-03; factor_lookup.catalogue_official), as every other lookup does.
+    from .factor_lookup import catalogue_official
+    return catalogue_official(valid, year) or valid
 
 
 def calculate_emissions(factor_id: int, activity_data: float, input_unit: str = None) -> Dict[str, Any]:
