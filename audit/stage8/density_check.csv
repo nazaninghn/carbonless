@@ -1,0 +1,79 @@
+fuel,year,platform_kg_m3,source_kg_m3,workbook / sheet,status
+diesel,2014,836.82,836.8200836820083,full_2014.xlsx / Historic fuel properties,OK
+diesel,2014,836.82,836.8200836820083,full_2015.xlsx / Historic fuel properties,OK
+fuel_oil,2014,985.222,985.2216748768474,full_2014.xlsx / Historic fuel properties,OK
+fuel_oil,2014,985.222,985.2216748768474,full_2015.xlsx / Historic fuel properties,OK
+gas_oil,2014,854.701,854.7008547008547,full_2014.xlsx / Historic fuel properties,OK
+gas_oil,2014,854.701,854.7008547008547,full_2015.xlsx / Historic fuel properties,OK
+lpg,2014,510.908,510.90788330863944,full_2014.xlsx / Historic fuel properties,OK
+lpg,2014,510.908,510.90788330863944,full_2015.xlsx / Historic fuel properties,OK
+natural_gas,2014,0.746,0.7459062905317769,full_2014.xlsx / Historic fuel properties,OK
+natural_gas,2014,0.746,0.7459062905317769,full_2015.xlsx / Historic fuel properties,OK
+petrol,2014,730.994,730.9941520467836,full_2014.xlsx / Historic fuel properties,OK
+petrol,2014,730.994,730.9941520467836,full_2015.xlsx / Historic fuel properties,OK
+diesel,2015,838.926,838.9261744966443,full_2014.xlsx / Fuel properties - 2015,OK
+diesel,2015,838.926,838.9261744966443,full_2015.xlsx / Fuel properties - 2015,OK
+fuel_oil,2015,986.193,986.1932938856015,full_2014.xlsx / Fuel properties - 2015,OK
+fuel_oil,2015,986.193,986.1932938856015,full_2015.xlsx / Fuel properties - 2015,OK
+gas_oil,2015,853.242,853.2423208191127,full_2014.xlsx / Fuel properties - 2015,OK
+gas_oil,2015,853.242,853.2423208191127,full_2015.xlsx / Fuel properties - 2015,OK
+lpg,2015,512.913,512.9125740517529,full_2014.xlsx / Fuel properties - 2015,OK
+lpg,2015,512.913,512.9125740517529,full_2015.xlsx / Fuel properties - 2015,OK
+natural_gas,2015,0.746,0.7459062905317769,full_2014.xlsx / Fuel properties - 2015,OK
+natural_gas,2015,0.746,0.7459062905317769,full_2015.xlsx / Fuel properties - 2015,OK
+petrol,2015,730.994,730.9941520467836,full_2014.xlsx / Fuel properties - 2015,OK
+petrol,2015,730.994,730.9941520467836,full_2015.xlsx / Fuel properties - 2015,OK
+diesel,2016,838.926,838.9261744966443,full_2016.xlsx / Fuel properties,OK
+fuel_oil,2016,986.193,986.1932938856015,full_2016.xlsx / Fuel properties,OK
+gas_oil,2016,853.242,853.2423208191127,full_2016.xlsx / Fuel properties,OK
+lpg,2016,511.601,511.6005422965749,full_2016.xlsx / Fuel properties,OK
+natural_gas,2016,0.747,0.746875,full_2016.xlsx / Fuel properties,OK
+petrol,2016,730.994,730.9941520467836,full_2016.xlsx / Fuel properties,OK
+diesel,2017,837.521,837.5209380234506,full_2017.xlsx / Fuel properties,OK
+fuel_oil,2017,982.318,982.3182711198428,full_2017.xlsx / Fuel properties,OK
+gas_oil,2017,851.064,851.063829787234,full_2017.xlsx / Fuel properties,OK
+lpg,2017,512.873,512.8731151913016,full_2017.xlsx / Fuel properties,OK
+natural_gas,2017,0.745,0.7451024802252965,full_2017.xlsx / Fuel properties,OK
+petrol,2017,730.46,730.4601899196493,full_2017.xlsx / Fuel properties,OK
+diesel,2018,837.521,837.521,full_2018.xlsx / Fuel properties,OK
+fuel_oil,2018,984.252,984.252,full_2018.xlsx / Fuel properties,OK
+gas_oil,2018,853.971,853.971,full_2018.xlsx / Fuel properties,OK
+lpg,2018,517.157,517.157,full_2018.xlsx / Fuel properties,OK
+natural_gas,2018,0.745,0.745,full_2018.xlsx / Fuel properties,OK
+petrol,2018,730.994,730.994,full_2018.xlsx / Fuel properties,OK
+diesel,2019,838.223,838.223,full_2019.xlsx / Fuel properties,OK
+fuel_oil,2019,988.142,988.142,full_2019.xlsx / Fuel properties,OK
+gas_oil,2019,853.971,853.971,full_2019.xlsx / Fuel properties,OK
+lpg,2019,518.444,518.444,full_2019.xlsx / Fuel properties,OK
+natural_gas,2019,0.799,0.799,full_2019.xlsx / Fuel properties,OK
+petrol,2019,734.214,734.214,full_2019.xlsx / Fuel properties,OK
+diesel,2021,843.17,843.17,full_2021.xlsm / Fuel properties,OK
+fuel_oil,2021,983.284,983.284,full_2021.xlsm / Fuel properties,OK
+gas_oil,2021,853.971,853.971,full_2021.xlsm / Fuel properties,OK
+lpg,2021,529.749,529.749,full_2021.xlsm / Fuel properties,OK
+natural_gas,2021,0.796,0.796,full_2021.xlsm / Fuel properties,OK
+petrol,2021,741.84,741.84,full_2021.xlsm / Fuel properties,OK
+diesel,2022,841.043,841.043,full_2022.xlsx / Fuel properties,OK
+fuel_oil,2022,984.252,984.252,full_2022.xlsx / Fuel properties,OK
+gas_oil,2022,844.595,844.595,full_2022.xlsx / Fuel properties,OK
+lpg,2022,529.705,529.705,full_2022.xlsx / Fuel properties,OK
+natural_gas,2022,0.794,0.794,full_2022.xlsx / Fuel properties,OK
+petrol,2022,741.84,741.84,full_2022.xlsx / Fuel properties,OK
+diesel,2023,829.876,829.876,DEFRA_2023_condensed_set_update.xlsx / Fuel properties,OK
+fuel_oil,2023,972.763,972.763,DEFRA_2023_condensed_set_update.xlsx / Fuel properties,OK
+gas_oil,2023,842.46,842.46,DEFRA_2023_condensed_set_update.xlsx / Fuel properties,OK
+lpg,2023,531.098,531.098,DEFRA_2023_condensed_set_update.xlsx / Fuel properties,OK
+natural_gas,2023,0.795,0.795,DEFRA_2023_condensed_set_update.xlsx / Fuel properties,OK
+petrol,2023,743.494,743.494,DEFRA_2023_condensed_set_update.xlsx / Fuel properties,OK
+diesel,2024,830.565,830.565,ghg_conversion_factors_2024_condensed_set_for_most_users_v1_1_1.xlsx / Fuel properties,OK
+fuel_oil,2024,983.284,983.284,ghg_conversion_factors_2024_condensed_set_for_most_users_v1_1_1.xlsx / Fuel properties,OK
+gas_oil,2024,853.971,853.971,ghg_conversion_factors_2024_condensed_set_for_most_users_v1_1_1.xlsx / Fuel properties,OK
+lpg,2024,529.749,529.749,ghg_conversion_factors_2024_condensed_set_for_most_users_v1_1_1.xlsx / Fuel properties,OK
+natural_gas,2024,0.796,0.796,ghg_conversion_factors_2024_condensed_set_for_most_users_v1_1_1.xlsx / Fuel properties,OK
+petrol,2024,746.269,746.269,ghg_conversion_factors_2024_condensed_set_for_most_users_v1_1_1.xlsx / Fuel properties,OK
+diesel,2026,830.565,830.565,full_2026.xlsx / Fuel properties,OK
+fuel_oil,2026,983.284,983.284,full_2026.xlsx / Fuel properties,OK
+gas_oil,2026,853.971,853.971,full_2026.xlsx / Fuel properties,OK
+lpg,2026,529.749,529.749,full_2026.xlsx / Fuel properties,OK
+natural_gas,2026,0.808,0.808,full_2026.xlsx / Fuel properties,OK
+petrol,2026,746.269,746.269,full_2026.xlsx / Fuel properties,OK

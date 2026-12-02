@@ -12,6 +12,8 @@ What it does: MAP names, for each factor slug of the platform, the DEFRA row tha
 column text, unit) and the unit scaling to the platform's unit. For every edition the row's "kg CO2e" value
 becomes that slug's factor of that year, with its CO2 / CH4 / N2O split when the edition publishes one that
 adds up. A slug with no DEFRA row is not in MAP and is simply not calculated under the DEFRA standard.
+ALSO holds the wording other editions use for the same row (a renamed level, column or unit), tried only when
+the MAP entry finds nothing in an edition.
 Nothing is estimated. To change a mapping, edit MAP and re-run — never edit the JSON by hand. A mapping that
 is wrong for a site outside the UK stays in MAP and is withheld in withheld_factors.json instead.
 """
@@ -206,6 +208,33 @@ for k in list(MAP):
     if k.startswith('tm-'):
         MAP[k + '-ds'] = MAP[k]          # the downstream-transport twin of each transport mode
 
+# The same DEFRA row under the wording of other editions. An edition renames a level, a column or a unit now and
+# then; without this the source has no row for that year and the inventory is calculated with another year's value.
+# Each entry overrides parts of the slug's spec and is tried, in order, only when the spec itself names no single
+# value in an edition — so a row the spec finds is never replaced. The record then carries the row actually read
+# (`defra_row`, `defra_uom`). Checked edition by edition against the flat files: audit/stage8.
+NET = [dict(uom='kWh', col='Energy - Net CV')]        # 2014, 2015: the calorific basis is in the column text
+GROSS = [dict(uom='kWh', col='Energy - Gross CV')]
+ALSO = {
+ **{k: NET for k in ('natural-gas', 'gas-diesel-oil-energy', 'motor-gasoline', 'on-road-diesel', 'on-road-gasoline',
+                     'on-road-lpg', 'on-road-natural-gas', 'off-road-ipcc', 'product-gas-use')},
+ 'natural-gas-kwh': GROSS, 'diesel-kwh': GROSS,
+ # 2014-2020: the electrical items are listed as waste electrical and electronic equipment (WEEE)
+ 'electrical-large': [dict(l3='WEEE - large')], 'electrical-small': [dict(l3='WEEE - small')],
+ 'electrical-fridges': [dict(l3='WEEE - fridges and freezers')],
+ # 2014-2017: "Closed loop" / "Open loop" without the hyphen
+ **{k: [dict(col='Closed loop')] for k in ('recyclable', 'product-recycling', 'wt-01-recycling', 'wt-03-recycling',
+                                          'wt-04-recycling')},
+ 'metal-recycled': [dict(col='Closed loop source')], 'wt-07-licensed': [dict(col='Open loop')],
+ # 2025: the route "Combustion" is named "Incineration with energy recovery"
+ 'incineration': [dict(col='Incineration with energy recovery')],
+ 'product-incineration': [dict(col='Incineration with energy recovery')],
+ 'fuel-extraction-lpg': [dict(l2='WTT- gaseous fuels')],                      # 2014-2021
+ 'sf6': [dict(l2='Kyoto protocol - standard', l3='Sulphur hexafluoride')],    # 2014, 2015
+ 'flight-domestic': [dict(l3='Domestic')],                                    # 2014
+ 'biodiesel': [dict(l3='Biodiesel')],                                         # 2014-2020
+}
+
 GAS = {'co2': {'kg CO2e of CO2 per unit', 'kg CO2e of CO2', 'kg CO2', 'CO2'},
        'ch4': {'kg CO2e of CH4 per unit', 'kg CO2e of CH4', 'kg CH4', 'CH4'},
        'n2o': {'kg CO2e of N2O per unit', 'kg CO2e of N2O', 'kg N2O', 'N2O'},
@@ -257,18 +286,21 @@ def build(folder):
         if not base:
             continue
         s = spec.get('scale', 1.0)
-        row_name = ' | '.join(str(v[0] if isinstance(v, list) else v) for v in
-                              [spec['l1'], spec.get('l2', ''), spec['l3'], spec.get('l4', ''), spec.get('col', ''), spec['uom']]
-                              if v != '')
         for y in YEARS:
-            x = rows_for(D, spec, y)
-            tot = one(x, GAS['total'])
-            if tot is None:
+            for used in [spec] + [{**spec, **alt} for alt in ALSO.get(slug, [])]:
+                x = rows_for(D, used, y)
+                tot = one(x, GAS['total'])
+                if tot is not None:
+                    break
+            else:
                 continue
+            row_name = ' | '.join(str(v[0] if isinstance(v, list) else v) for v in
+                                  [used['l1'], used.get('l2', ''), used['l3'], used.get('l4', ''), used.get('col', ''), used['uom']]
+                                  if v != '')
             rec = {'slug': slug, 'year': y, 'unit': base['unit'], 'scope': base['scope'], 'category': base['category'],
                    'name': base['name'].replace(' (Turkey)', ''), 'name_tr': base.get('name_tr', '').replace(' (Türkiye)', ''),
                    'factor_kg_co2e': round(tot * s, 8), 'match': kind, 'defra_row': row_name, 'defra_value': tot,
-                   'defra_uom': spec['uom']}
+                   'defra_uom': used['uom']}
             g = {k: one(x, GAS[k]) for k in ('co2', 'ch4', 'n2o')}
             if all(v is not None for v in g.values()) and tot and abs(sum(g.values()) - tot) / abs(tot) <= 0.01:
                 rec['gas'] = {k: round(v * s, 8) for k, v in g.items()}

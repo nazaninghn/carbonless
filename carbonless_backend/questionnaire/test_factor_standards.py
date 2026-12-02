@@ -42,8 +42,22 @@ class PickFactorStandardTests(_base.TestCase):
             self.assertEqual(pick_factor('natural-gas-m3', 'global', 2024).factor_kg_co2e, Decimal('2.02266'))
             self.assertEqual(pick_factor('natural-gas-m3', 'global', 2026).factor_kg_co2e, Decimal('2.02633'))
             self.assertEqual(pick_factor('natural-gas-m3', 'global', 2030).factor_kg_co2e, Decimal('2.02633'))
-            self.assertEqual(pick_factor('natural-gas-m3', 'global', 2015).factor_kg_co2e, Decimal('2.02266'))
         self.assertEqual(pick_factor('natural-gas-m3', 'global', 2026).factor_kg_co2e, Decimal('2.02'))
+
+    def test_standard_never_takes_a_later_edition(self):
+        # Owner's decision, 2026-12-02: the edition of the inventory year or the latest earlier one. A year
+        # before the standard first publishes the source has no factor (not calculated), never a later year's.
+        with use_standard('defra'):
+            self.assertIsNone(pick_factor('natural-gas-m3', 'global', 2019))
+            self.assertIsNone(pick_factor('natural-gas-m3', 'global', 2015))
+            self.assertEqual(pick_factor('natural-gas-m3', 'global', 2021).year, 2020)
+
+    def test_a_source_the_standard_holds_in_one_row_is_not_dated(self):
+        # The IPCC 2006 defaults per GJ and the GWPs are one row (edition 2006): they hold for every year.
+        defra('undated-source', 2006, Decimal('1.5'))
+        with use_standard('defra'):
+            self.assertEqual(pick_factor('undated-source', 'global', 2000).factor_kg_co2e, Decimal('1.5'))
+            self.assertEqual(pick_factor('undated-source', 'global', 2025).factor_kg_co2e, Decimal('1.5'))
 
     def test_source_the_standard_does_not_publish_has_no_factor(self):
         with use_standard('defra'):
@@ -276,7 +290,7 @@ class IpccGhgFactorTests(_InventoryCase):
         for slug in ('diesel', 'natural-gas-m3', 'lpg', 'fuel-oil', 'gasoline-generic'):
             self.assertEqual(value('ipcc', slug, 2019).year, 2019)
             self.assertEqual(value('ipcc', slug, 2030).year, 2026)          # later: the latest edition
-            self.assertEqual(value('ipcc', slug, 2010).year, 2014)          # earlier: the earliest edition
+            self.assertIsNone(value('ipcc', slug, 2010))                    # earlier: no density of that year, not calculated
             self.assertIn('Fuel properties', value('ipcc', slug, 2024).reference)
 
     def test_a_row_the_data_file_no_longer_holds_is_retired_not_deleted(self):
@@ -288,7 +302,8 @@ class IpccGhgFactorTests(_InventoryCase):
         old.refresh_from_db()
         self.assertFalse(old.is_active)
         with use_standard('ipcc'):
-            self.assertEqual(pick_factor('natural-gas-m3', 'global', 2010).year, 2014)
+            self.assertIsNone(pick_factor('natural-gas-m3', 'global', 2010))        # never the retired 2006 row
+            self.assertEqual(pick_factor('natural-gas-m3', 'global', 2015).year, 2015)
 
     def test_an_ipcc_inventory_calculates_fuel_by_volume_and_keeps_national_electricity(self):
         from questionnaire.step_entries import uncalculated_notes

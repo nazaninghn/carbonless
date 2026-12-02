@@ -1,0 +1,36 @@
+item,standard,year,platform_value,source_value,source,status
+Turkey grid transmission (kg CO2e/kWh),national,2020,0.427,0.427,"ETKB-EVCED-FRM-042, period 2020, p.2 (audit/stage4/evidence/ETKB_2020_Uretim_Tuketim_EF.pdf)",OK
+Turkey grid distribution (kg CO2e/kWh),national,2020,0.462,0.462,same,OK
+Turkey grid transmission (kg CO2e/kWh),national,2022,0.445,0.445,"ETKB-EVCED-FRM-042, period 2022, p.2 (ETKB_2022_Uretim_Tuketim_EF.pdf)",OK
+Turkey grid distribution (kg CO2e/kWh),national,2022,0.478,0.478,same,OK
+Turkey grid transmission (kg CO2e/kWh),national,2023,0.436,0.436,"ETKB-EVCED-FRM-042, period 2023, p.2 (ETKB_2023_FRM-042.pdf)",OK
+Turkey grid distribution (kg CO2e/kWh),national,2023,0.469,0.469,same,OK
+GWP CH4 non-fossil (AR5 / AR6),ipcc / ghg,,28 / 27.0,28 / 27.0,"GHG Protocol, IPCC GWP Values v2.0 Aug 2024, p.2",OK
+GWP CH4 fossil (AR5 / AR6),ipcc / ghg,,30 / 29.8,30 / 29.8,same,OK
+GWP N2O (AR5 / AR6),ipcc / ghg,,265 / 273,265 / 273,same,OK
+GWP SF6 (AR5 / AR6),ipcc / ghg,,23500 / 24300,"23,500 / 24,300",same,OK
+GWP HFC-32 (AR5 / AR6),ipcc / ghg,,677 / 771,677 / 771,same,OK
+GWP HFC-125 (AR5 / AR6),ipcc / ghg,,3170 / 3740,"3,170 / 3,740",same,OK
+GWP HFC-134a (AR5 / AR6),ipcc / ghg,,1300 / 1530,"1,300 / 1,530",same,OK
+GWP HFC-143a (AR5 / AR6),ipcc / ghg,,4800 / 5810,"4,800 / 5,810",same,OK
+GWP HFC-227ea (AR5 / AR6),ipcc / ghg,,3350 / 3600,"3,350 / 3,600",same,OK
+GWP HCFC-22 (AR5 / AR6),ipcc / ghg,,1760 / 1960,"1,760 / 1,960",same,OK
+NCV natural gas / gas-diesel oil / motor gasoline / residual fuel oil / LPG / other bituminous coal (TJ/Gg),ipcc / ghg,2006,48.0 / 43.0 / 44.3 / 40.4 / 47.3 / 25.8,48.0 / 43.0 / 44.3 / 40.4 / 47.3 / 25.8,"IPCC 2006 Vol.2 Ch.1 Table 1.2 (IPCC2006_V2_Ch1_Introduction.pdf)",OK
+"Stationary, natural gas (CO2, CH4, N2O kg/TJ)",ipcc / ghg,2006,56100 / 1 / 0.1,56 100 / 1 / 0.1,"IPCC 2006 Vol.2 Ch.2 Table 2.3 (IPCC2006_V2_Ch2_Stationary_Combustion.pdf)",OK
+"Stationary, gas-diesel oil",ipcc / ghg,2006,74100 / 3 / 0.6,74 100 / 3 / 0.6,same,OK
+"Stationary, motor gasoline",ipcc / ghg,2006,69300 / 3 / 0.6,69 300 / 3 / 0.6,same,OK
+"Stationary, residual fuel oil",ipcc / ghg,2006,77400 / 3 / 0.6,77 400 / 3 / 0.6,same,OK
+"Stationary, LPG",ipcc / ghg,2006,63100 / 1 / 0.1,63 100 / 1 / 0.1,same,OK
+"Stationary, other bituminous coal",ipcc / ghg,2006,94600 / 10 / 1.5,94 600 / 10 / 1.5,same,OK
+"Road, gas-diesel oil",ipcc / ghg,2006,74100 / 3.9 / 3.9,74 100 / 3.9 / 3.9,"IPCC 2006 Vol.2 Ch.3 Tables 3.2.1 and 3.2.2 (read from ipcc-nggip.iges.or.jp on 2026-12-02; not in the evidence folder)",OK
+"Road, motor gasoline (low mileage LDV 1995+)",ipcc / ghg,2006,69300 / 3.8 / 5.7,69 300 / 3.8 / 5.7,same,OK
+"Road, natural gas",ipcc / ghg,2006,56100 / 92 / 3,56 100 / 92 / 3,same,OK
+"Road, LPG",ipcc / ghg,2006,63100 / 62 / 0.2,63 100 / 62 / 0.2,same,OK
+"Off-road industry, diesel",ipcc / ghg,2006,74100 / 4.15 / 28.6,74 100 / 4.15 / 28.6,"IPCC 2006 Vol.2 Ch.3 Table 3.3.1 (same web copy)",OK
+"Off-road industry, motor gasoline 4-stroke",ipcc / ghg,2006,69300 / 50 / 2,69 300 / 50 / 2,same,OK
+"Density natural gas / diesel / gas oil / petrol / fuel oil / LPG (kg/m3)",ipcc / ghg,2023,0.795 / 829.876 / 842.460 / 743.494 / 972.763 / 531.098,0.795 / 829.876 / 842.46 / 743.494 / 972.763 / 531.098,"UK Government conversion factors 2023, condensed set, sheet Fuel properties (audit/stage5/evidence)",OK
+"Density natural gas / diesel / gas oil / petrol / fuel oil / LPG (kg/m3)",ipcc / ghg,2024,0.796 / 830.565 / 853.971 / 746.269 / 983.284 / 529.749,0.796 / 830.565 / 853.971 / 746.269 / 983.284 / 529.749,"UK Government conversion factors 2024 v1.1, condensed set, sheet Fuel properties (client's file)",OK
+Turkey grid transmission (kg CO2e/kWh),national,2021,0.427 (the 2020 form is used for a 2021 inventory),0.445,"ETKB-EVCED-FRM-042, period 2021, published 18.03.2024, listed on the ministry page (read 2026-12-02; not in the evidence folder)",FINDING: 2021 form exists and is not in the platform
+Turkey grid distribution (kg CO2e/kWh),national,2021,0.462 (the 2020 form is used for a 2021 inventory),0.479,same,FINDING: 2021 form exists and is not in the platform
+"Density petrol / diesel / gas oil / fuel oil / LPG / natural gas (kg/m3), derived",ipcc / ghg,2020,734.214 / 838.223 / 853.971 / 988.142 / 529.250 / 0.799,734.215 / 838.225 / 853.970 / 988.142 / 529.252 / 0.799,"DEFRA 2020 flat file: factor per litre (m3) divided by factor per tonne; indirect, the Fuel properties sheet itself was not read",CONSISTENT
+"Density petrol / diesel / gas oil / fuel oil / LPG / natural gas (kg/m3), derived",ipcc / ghg,2025,741.840 / 830.565 / 853.971 / 983.284 / 529.749 / 0.802,741.845 / 830.719 / 853.973 / 983.285 / 529.751 / 0.802,"DESNZ 2025 flat file, same derivation",CONSISTENT (diesel differs by 0.02 %)

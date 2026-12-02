@@ -329,7 +329,9 @@ def standard_gap_message(activity_type, unit, slug=None):
             f"faktör yayımlamıyor — hesaplanmadı.")
 
 
-def _by_year(rows, year):
+def _by_year(rows, year, later=True):
+    """The row of `year`, else the latest earlier one. When there is none at or before the year: the earliest
+    row if `later` (the platform catalogue and the national grid forms), else no row."""
     if not rows:
         return None
     try:
@@ -339,7 +341,7 @@ def _by_year(rows, year):
     if y is None:
         return rows[-1]
     earlier = [r for r in rows if r.year <= y]
-    return earlier[-1] if earlier else rows[0]
+    return earlier[-1] if earlier else (rows[0] if later else None)
 
 
 def pick_factor(slug, country=None, year=None):
@@ -351,7 +353,14 @@ def pick_factor(slug, country=None, year=None):
     are used. A source the standard does not publish has no factor — the
     amount is reported as "not calculated", never taken from another standard
     — except grid electricity, which no standard publishes for a country
-    other than its own: it keeps the national / platform grid factor."""
+    other than its own: it keeps the national / platform grid factor.
+
+    A standard's row is the edition of the inventory year, else the latest
+    earlier one — never a later one (owner's decision, 2026-12-02): a source
+    the standard first publishes after the inventory year has no factor for
+    that inventory and is "not calculated" like any other source the standard
+    does not publish. A source the standard holds in a single row is not
+    dated and applies to every year. audit/stage8."""
     standard = active_standard()
     qs = EmissionFactor.objects.filter(slug=slug, is_active=True)
     if country:
@@ -359,7 +368,10 @@ def pick_factor(slug, country=None, year=None):
     catalogue = _by_year(list(qs.filter(standard='', is_default=True).order_by('year', 'pk')), year)
     if not standard:
         return catalogue
-    chosen = _by_year(list(qs.filter(standard=standard).order_by('year', 'pk')), year)
+    rows = list(qs.filter(standard=standard).order_by('year', 'pk'))
+    # A source with one row under the standard is not dated by edition (the IPCC 2006 defaults per GJ or
+    # per kg, a GWP): it holds for every inventory year. A source with a row per edition is.
+    chosen = _by_year(rows, year, later=len(rows) == 1)
     if chosen:
         return chosen
     if catalogue is not None and catalogue.category == 'electricity':
