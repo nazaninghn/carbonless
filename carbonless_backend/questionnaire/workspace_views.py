@@ -128,6 +128,7 @@ def _write_workspace_entries(report, user):
     year = report.reporting_year
     month = 1  # Workspace fields represent annual/period totals, not a specific month
     tag_prefix = f'(report {report.id})'
+    written = set()      # the Workspace tags this run calculated; every other Workspace row of the report is stale
 
     def _upsert(tag, activity_type, quantity, unit):
         # On the factor standard of THIS inventory, like its questionnaire answers (emissions/entry_standard.py).
@@ -138,6 +139,7 @@ def _write_workspace_entries(report, user):
             logger.warning('Workspace sync skipped %s for report %s: %s', tag, report.id, error)
             return
         desc = f'Workspace {tag} {tag_prefix}'
+        written.add(desc)
         # Selected by inventory_id ONLY: of the rows this report already owns, the "(report N)" text
         # classifies which Workspace tag a row is. Never a lookup by company or description alone.
         existing = owned_entries(report).filter(description=desc).first()
@@ -157,12 +159,13 @@ def _write_workspace_entries(report, user):
                 factor_source_snapshot=factor.source, status='approved',
             )
 
-    def _remove_stale(tag_startswith, keep_tags):
-        stale = owned_entries(report).filter(
-            description__startswith=f'Workspace {tag_startswith}',
-            description__endswith=tag_prefix,
-        ).exclude(description__in=[f'Workspace {t} {tag_prefix}' for t in keep_tags])
-        stale.delete()
+    def _remove_stale():
+        # A Workspace row whose field was cleared, or changed to something that has no factor, is no longer
+        # an amount of this inventory: left in place it would stay in the totals with the earlier answer.
+        # Only this report's own Workspace rows (inventory_id, then the "Workspace … (report N)" text).
+        owned_entries(report).filter(
+            description__startswith='Workspace ', description__endswith=tag_prefix,
+        ).exclude(description__in=written).delete()
 
     # 3A — Stationary combustion
     if values.get('rf.3a.fuel_type') and values.get('rf.3a.consumption') and values.get('rf.3a.unit'):
@@ -180,7 +183,6 @@ def _write_workspace_entries(report, user):
     # K4 — Upstream transport: one entry per shipment (each may use a different mode)
     shipments = values.get('rf.k4.shipments')
     if isinstance(shipments, list) and shipments:
-        keep_tags = []
         for i, s in enumerate(shipments):
             activity_type = _map_shipment_mode_to_activity(s.get('mode'))
             try:
@@ -192,8 +194,6 @@ def _write_workspace_entries(report, user):
                 continue
             tag = f'K4-{i}'
             _upsert(tag, activity_type, weight_t * distance_km, 'tonne-km')
-            keep_tags.append(tag)
-        _remove_stale('K4-', keep_tags)
 
     # K5 — Business travel: one entry per travel-mode leg
     for field_id, activity_type in K5_LEG_TO_ACTIVITY.items():
@@ -205,6 +205,8 @@ def _write_workspace_entries(report, user):
                 continue
             if distance > 0:
                 _upsert(f'K5-{activity_type}', activity_type, distance, 'km')
+
+    _remove_stale()
 
 # ── Groq client (reuse pattern from chat/views.py) ─────────────────────────
 _groq_cache = None

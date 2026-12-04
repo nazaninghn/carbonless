@@ -5138,8 +5138,8 @@ export const CARBONIQ_QUESTIONS = [
     },
     placeholder: { tr: 'Örn: 12.000', en: 'Example: 12,000' },
     helper: {
-      tr: 'Karma bertaraf DEFRA emisyon faktörü uygulanacak (467 kg CO₂e/ton). Türe göre ayrım yapabilirseniz sonuç daha doğru olur.',
-      en: 'A blended DEFRA disposal emission factor will be applied (467 kg CO₂e/tonne). Breaking this down by type would give a more accurate result.',
+      tr: 'Toplam miktara düzenli depolama (genel atık) emisyon faktörü uygulanır; değeri envanterin faktör standardına ve yılına göre belirlenir. Türe göre ayrım yapabilirseniz sonuç daha doğru olur.',
+      en: 'The landfill (general waste) emission factor is applied to the total; its value follows the factor standard and year of the inventory. Breaking this down by type would give a more accurate result.',
     },
     validate: { requiredMessage: { tr: 'Lütfen miktarı girin.', en: 'Please enter the quantity.' } },
     next: 'K3C6-0',
@@ -5280,7 +5280,7 @@ export const CARBONIQ_QUESTIONS = [
       {
         id: 'rfi_applied', type: 'boolean', required: false,
         conditionalOn: 'travel_mode', conditionalOnValue: BT_FLIGHT_MODES,
-        label: { tr: 'RFI (radyatif zorlama, 1.9x) uygulansın mı?', en: 'Apply RFI (radiative forcing, 1.9x)?' },
+        label: { tr: 'RFI (radyatif zorlama) tercihiniz — yalnızca kayıt için, hesabı değiştirmez', en: 'Your RFI (radiative forcing) preference — recorded only, it does not change the calculation' },
       },
       {
         id: 'rental_fuel', type: 'select', required: false,
@@ -5290,13 +5290,13 @@ export const CARBONIQ_QUESTIONS = [
       {
         id: 'hotel_class', type: 'select', required: false,
         conditionalOn: 'travel_mode', conditionalOnValue: ['BT-10'],
-        label: { tr: 'Otel kategorisi', en: 'Hotel category' }, options: HOTEL_CLASS_OPTIONS,
+        label: { tr: 'Otel kategorisi — yalnızca kayıt için', en: 'Hotel category — recorded only' }, options: HOTEL_CLASS_OPTIONS,
       },
     ],
     systemMessages: {
       selected: {
-        tr: 'Havayolunda kabin sınıfı emisyonu büyük etkiler: Economy 1x · Business 2.9x · First 4x. Sınıf bilinmiyorsa Economy varsayılanı uygulanır. RFI (1.9x), yüksek irtifa uçuşların ek iklim etkisini kapsar — DEFRA önerir, GHG Protocol zorunlu tutmaz; tercihiniz raporda belgelenir.',
-        en: 'Aviation cabin class has a large emission impact: Economy 1x · Business 2.9x · First 4x. If class is unknown, the Economy default is applied. RFI (1.9x) covers the additional climate impact of high-altitude flights — DEFRA recommends it, GHG Protocol does not require it; your choice is documented in the report.',
+        tr: 'Havayolunda kabin sınıfı emisyonu büyük etkiler: Economy 1x · Business 2.9x · First 4x. Sınıf bilinmiyorsa Economy varsayılanı uygulanır. Uçuş faktörleri radyatif zorlamayı (RF) zaten içerir (DEFRA önerisi); RFI tercihiniz kaydedilir ama sonucu değiştirmez. Otel geceleri, kategori ne olursa olsun tek otel faktörüyle (Türkiye) hesaplanır.',
+        en: 'Aviation cabin class has a large emission impact: Economy 1x · Business 2.9x · First 4x. If class is unknown, the Economy default is applied. The flight factors already include radiative forcing (RF), as DEFRA recommends; your RFI preference is recorded but does not change the result. Hotel nights are calculated with one hotel factor (Türkiye) whatever the category.',
       },
     },
     validate: { requiredMessage: { tr: 'Lütfen tüm zorunlu alanları doldurun.', en: 'Please fill in all required fields.' } },

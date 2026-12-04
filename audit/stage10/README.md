@@ -1,0 +1,69 @@
+# Stage 10: calculations and factors re-checked against the five sources (2026-12-04)
+
+A check only. Nothing in the application was changed. State checked: `main` at `bec67c3`.
+
+## What was checked, and the result
+
+| Check | How | Result |
+|---|---|---|
+| DEFRA values, every edition 2014–2026 | `audit/stage8/tools/check_defra.py` re-run against the 13 gov.uk flat files | 1,820 of 1,820 equal |
+| IPCC / GHG Protocol values | `check_ipcc_ghg.py` re-run (IPCC 2006 tables × GWP document, Aug 2024) | 360 of 360 equal |
+| Turkish grid forms | The ministry's page and its four PDFs read again on 2026-12-04 | 2020: 0.427 / 0.462, 2021: 0.445 / 0.479, 2022: 0.445 / 0.478, 2023: 0.436 / 0.469 — all equal to the platform |
+| Database after the production seed sequence | Fresh SQLite, `build.sh` order; rows compared with the checked values | 2,180 standard rows and 242 catalogue rows, all as seeded; withheld rows inactive. This is a fresh database: production holds more rows, see "Production" |
+| Row chosen for a year | Every catalogue source × 4 standards × inventory years 2013–2027 | 14,100 of 14,100 as the rule says; a later edition is never used |
+| Arithmetic of the lookup | Every activity/unit pair × 4 standards × 6 years through `resolve_factor_and_amount`; `calculate_by_slug` for every source | amount × factor in all 831 combinations that have a factor (catalogue 432 of 432; DEFRA 267, IPCC 66, GHG Protocol 66). The other 897 are sources the standard does not publish: not calculated, as designed |
+| Per-gas columns | Every row with a split | 1,494 add up to the factor. Of the 149 sources that take an official row, 8 (refrigerant gases) had a split on the catalogue row and have none on the DEFRA row; the report places them by gas name |
+| Worked values | natural gas 10,000 m³ in 2025 = 20,667.2 kg; GHG Protocol LPG 2023 = 1.586495, natural gas 2023 = 2.142848, road diesel 2024 = 2.688215, petrol 2024 = 2.345875 | equal |
+| Form list vs saved entry | The list of `?entry_year=` against `factor_for_entry` | same row; several editions of one source are reduced to the year's by the form (`EmissionsTab.jsx`, `factorsForYear`) |
+
+## Findings
+
+Found by an independent reading of the code. Findings 1–3, 5–8 and 10–13 were confirmed by reading the cited lines; 4 and 9 are reported, not confirmed. None of them is a wrong factor value of a standard; they are in what is multiplied by what.
+
+### A number that is wrong
+
+1. **Two supplier declarations in one purchase category each take the whole quantity** — `questionnaire/step_entries.py:715-733`. 10,000 kg with declarations of 2.0 and 3.0 kg CO2e/kg gives 50,000 kg CO2e.
+2. **Total waste (K3C5-2b): the question promises 467 kg CO2e/tonne, the calculation uses another row** — `step_entries.py:1162-1167`, `questions.js:5141`. 12,000 kg in a 2025 inventory: promised 5,604 kg, calculated 6,246.4 kg (`landfill`, DEFRA 2025, 0.520533).
+3. **Business travel (K3C6-2): the "apply RFI?" answer and the hotel class are collected and not used.** Flights are always with radiative forcing; every hotel night is the Türkiye row.
+4. **Workspace rows for fuel, electricity and travel are not removed when the answer is changed to something that cannot be calculated** — `questionnaire/workspace_views.py` (not confirmed by a second reading).
+
+### A number that may be wrong (needs the owner or the source)
+
+5. **Catalogue factors whose unit looks wrong** (no official source; untouched by stage 9; used by an inventory on the platform catalogue only — under a factor standard these sources are not calculated): `waste-per-employee-default` 115 "kg/employee/year" used as kg CO2e; `office-space` 0.055, `warehouse` 0.035, `leased-building-downstream` 0.06 per m² described as "per m2/day"; `hotel-standard` 0.082 and `hotel-luxury-5star` 0.164 per night beside rows of 10–33.
+6. **Upstream of fuel in an inventory on the platform catalogue**: all litres go on the diesel row (a DEFRA inventory splits by fuel; IPCC and GHG Protocol inventories do not calculate it) (`step_entries.py:821-823`). 10,000 L of LPG gives about 6,000 kg instead of 1,855 kg.
+7. **T&D losses for Turkish electricity, inventory on the platform catalogue** (not calculated under a standard): the ministry's factors are consumption-point factors (they include the losses); K3C3 adds `transmission-losses` 0.02 kg/kWh on the same kWh (`step_entries.py:804-806`). 50,000 kWh: 1,000 kg more.
+8. **CNG in vehicles is calculated on the LPG per-litre row** (`step_entries.py:544-548`).
+9. **"2,500" or "2.500" is read as 2500** (reported, not confirmed) in amount fields, including the refrigerant refill (kg).
+10. **Browser preview table** `src/lib/carboniq/emission-factors.js` (Workspace panels) still holds the old catalogue values: truck freight 0.823 against 0.0975 saved, natural gas 2.02 against 2.06672.
+11. **Uncertainty total** counts entries of every status and leaves out form, chat and Workspace entries (`questionnaire/uncertainty.py:241`).
+12. **ISO report, DEFRA inventory**: CH4, N2O and CO2 fire-suppression refills are printed in the HFC column (`iso_report_pdf.py:351-375`). The total is right.
+13. `POST /api/emissions/calculate/` with `factor_id` returns the catalogue value, with `slug` + `year` the official one. No screen calls it.
+
+### Documentation
+
+14. `CLAUDE.md` still names "electricity 50,000 kWh ≈ 20,995 kg" as a guard. The 0.4199 row behind it is retired (inactive since migration 0025); the platform gives 23,450 kg (distribution, 2023 form and later).
+
+## Production
+
+On 2026-12-04 18:44 UTC the backend at Render still answered with the state before `bec67c3` (no official catalogue factors), 34 hours after the push. The same request against a local server at `bec67c3` returns 149 sources with the official factor, so the code is right and the deploy has not happened. Everything above describes `main`, not what users are served.
+
+Production's catalogue also differs from a fresh seed: its public factor list has 294 rows against 240. The 54 extra rows are earlier copies of sources the catalogue still has, left under another reference year (`seed_factors` adds and updates rows, it never retires one). 53 of the 57 sources listed more than once have the same value in every copy, so no amount changes; the reference year printed for them can be the older copy's. One differs: `product-gas-use` has 56.211 (2019) beside the current 56.1 (2024), and an inventory of 2019–2023 on the catalogue takes the older one. The other three are the grid editions, which are meant to be several.
+
+## Not covered
+
+- The suite was not re-run (unchanged code since the green CI run of `bec67c3`).
+- `check_density.py` was not re-run; its inputs and the build script are unchanged since stage 8.
+- The IPCC EFDB and TUR_NID_2024 supply no row of any standard (stage 7), so there is nothing of theirs to compare.
+
+## Fixes made on the owner's instruction (2026-12-04, branch `fix/stage10-calculation-findings`)
+
+| Finding | What changed | A number changes? |
+|---|---|---|
+| 1 | A per-kg or per-unit supplier declaration is applied only when it is the one declaration of its category for the year. With more than one, the split of the quantity between suppliers is unknown: those declarations are not applied, each is noted (bilingual, "not calculated"), and the quantity is calculated as it is without a declaration. Declarations given as a total (t CO2e) are counted as before. `step_entries._shared_quantity_categories` | Yes, only for a category that had several per-quantity declarations |
+| 2 | The question's wording no longer promises 467 kg CO2e/tonne; it says the landfill (general waste) factor of the inventory's standard and year is used. The calculation is unchanged: `landfill` is DEFRA's "Commercial and industrial waste", the row for a company's general waste (stage 7 re-review), and a test pins it | No |
+| 3 | The two fields say what they are: the RFI preference and the hotel category are recorded only. The message states that the flight factors already include radiative forcing and that every hotel night uses one factor. The calculation is unchanged (it is pinned by `test_travel_hotel_turkey_and_no_rfi_multiplier`); honouring a "no RF" answer would need DEFRA's "without RF" rows, which the platform does not hold | No |
+| 4 | Workspace sync removes the report's own Workspace rows that this run did not calculate (a cleared field, a shipment list emptied, a fuel or unit with no factor), instead of leaving the earlier amount in the totals. `workspace_views._write_workspace_entries` | Yes, a stale amount leaves the totals |
+
+Tests: `questionnaire/test_stage10_fixes.py` (7). `carboniq_labels.json` regenerated from `questions.js` (two labels); `carboniq_schema.json` reproduces unchanged.
+
+Findings 5–14 are untouched.

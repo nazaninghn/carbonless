@@ -706,17 +706,37 @@ def _kg(raw):
     return None
 
 
+_PER_QUANTITY_DECLARATION = ('kgCO2e_kg', 'kgCO2e_unit')
+
+
+def _shared_quantity_categories(A, year):
+    """Categories of K3C1-4a whose one quantity (K3C1-3a) would be claimed by more than one
+    declaration of the reporting year, at least one of them per kg or per unit. The answers
+    do not say how much of the quantity each supplier delivered, so a per-quantity declaration
+    there is not calculated: it would be applied to the whole quantity, once per supplier."""
+    rows = {}
+    for row in _rows(A.get('K3C1-4a')):
+        cat = str(row.get('category') or '')
+        if cat and _number(row.get('value')) and str(row.get('year') or '').strip() == str(year):
+            rows.setdefault(cat, []).append(row.get('unit'))
+    return {cat for cat, units in rows.items()
+            if len(units) > 1 and any(u in _PER_QUANTITY_DECLARATION for u in units)}
+
+
 def _purchase_declarations(A, year):
     """K3C1-4a rows valid for the reporting year -> {category: [activity]}."""
     out = {}
     if A.get('K3C1-4') == 'no':
         return out
     quantities = A.get('K3C1-3a') if isinstance(A.get('K3C1-3a'), dict) else {}
+    shared = _shared_quantity_categories(A, year)
     for row in _rows(A.get('K3C1-4a')):
         cat, value = str(row.get('category') or ''), _number(row.get('value'))
         if not cat or not value or str(row.get('year') or '').strip() != str(year):
             continue
         unit, supplier = row.get('unit'), str(row.get('supplier') or '').strip()
+        if cat in shared and unit in _PER_QUANTITY_DECLARATION:
+            continue        # noted in uncalculated_notes
         kg = None
         if unit == 'tCO2e_total':
             kg = value * 1000
@@ -2545,6 +2565,7 @@ def uncalculated_notes(answers, year, company=None, inventory=None):
                 note('K3C1-3a', f'{cat}: bu kategori için miktar bazlı emisyon faktörü yok.',
                      f'{cat}: no quantity-based emission factor for this category.')
     if open_('K3C1-4a') and A.get('K3C1-4') != 'no':
+        shared = _shared_quantity_categories(A, year)
         for row in _rows(A.get('K3C1-4a')):
             if not _number(row.get('value')):
                 continue
@@ -2552,6 +2573,15 @@ def uncalculated_notes(answers, year, company=None, inventory=None):
             if str(row.get('year') or '').strip() != str(year):
                 note('K3C1-4a', f'{who}: beyan yılı ({row.get("year")}) raporlama yılı ({year}) değil — kullanılmadı.',
                      f'{who}: declaration year ({row.get("year")}) is not the reporting year ({year}) — not used.')
+            elif str(row.get('category') or '') in shared and row.get('unit') in _PER_QUANTITY_DECLARATION:
+                cat = str(row.get('category') or '')
+                note('K3C1-4a',
+                     f'{who}: {cat} kategorisinde birden fazla beyan var ve miktarın tedarikçilere nasıl bölündüğü '
+                     f'bilinmiyor — kg veya adet başına beyan uygulanmadı. Her tedarikçinin payını toplam (t CO₂e) '
+                     f'olarak girin.',
+                     f'{who}: category {cat} has more than one declaration and the answers do not say how its quantity '
+                     f'is divided between the suppliers — the per-kg or per-unit declaration is not applied. Enter each '
+                     f'share of a supplier as a total (t CO₂e).')
             elif not any(a['label']['tr'].startswith(f'{row.get("category")} · {str(row.get("supplier") or "").strip()} (')
                          for a in declared.get(str(row.get('category') or ''), [])):
                 note('K3C1-4a', f'{who}: beyanın birimi bu kategorinin miktarıyla eşleşmediği için kullanılmadı.',
