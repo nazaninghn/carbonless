@@ -2613,7 +2613,7 @@ export const CARBONIQ_QUESTIONS = [
     options: [
       { value: 'diesel', label: { tr: 'Motorin / Dizel', en: 'Diesel' } },
       { value: 'petrol', label: { tr: 'Benzin', en: 'Petrol' } },
-      { value: 'lpg_cng', label: { tr: 'LPG / Doğalgaz (CNG/LNG)', en: 'LPG / Natural gas (CNG/LNG)' } },
+      { value: 'lpg_cng', label: { tr: 'LPG / Doğalgaz (CNG/LNG) — LPG faktörüyle hesaplanır', en: 'LPG / Natural gas (CNG/LNG) — calculated with the LPG factor' } },
       { value: 'electric', label: { tr: 'Elektrik → Kapsam 2\'ye aktarılır', en: 'Electric → Transferred to Scope 2' }, scope: 2 },
       { value: 'hybrid', label: { tr: 'Hibrit (fosil + elektrik) → ikisi ayrı hesaplanır', en: 'Hybrid (fossil + electric) → calculated separately' } },
     ],

@@ -67,3 +67,15 @@ Production's catalogue also differs from a fresh seed: its public factor list ha
 Tests: `questionnaire/test_stage10_fixes.py` (7). `carboniq_labels.json` regenerated from `questions.js` (two labels); `carboniq_schema.json` reproduces unchanged.
 
 Findings 5–14 are untouched.
+
+## Second set of fixes (2026-12-04, branch `fix/stage10-upstream-td-cng`)
+
+| Finding | What changed | A number changes? |
+|---|---|---|
+| 6 | An inventory on the platform catalogue puts the upstream of petrol, fuel oil and LPG on the DEFRA row of that fuel of the inventory year (`fuel-extraction-petrol`, `-fuel-oil`, `-lpg`), as a DEFRA inventory does. Diesel stays on the catalogue's source, which already takes DEFRA's diesel row. A fuel DEFRA has no row for at or before the year stays on the catalogue source, as before. `step_entries._upstream_energy`, `_resolve` | Yes, when the answers are saved again: 10,000 L of LPG in 2025 gives 1,855.1 kg instead of 6,110.1 kg |
+| 7 | No T&D losses are added in Category 3 for electricity on the Turkish grid: the ministry's consumption-point factor used in Scope 2 already holds them. A method note on K3C3-INFO states the kWh concerned. Electricity on another country's grid keeps its T&D amount. `step_entries._turkish_grid_sites`, `turkish_grid_kwh` | Yes, catalogue inventories only (a standard never calculated this source): 50,000 kWh loses 1,000 kg |
+| 8 | The fuel option "LPG / natural gas (CNG/LNG)" says that it is calculated with the LPG factor, in the option's label and in a method note on the vehicle question. The question takes litres or km only and one option covers both fuels, so a CNG amount cannot be told apart: the calculation is unchanged | No |
+
+Three tests that pinned T&D losses on Turkish electricity and one that pinned a single upstream activity on the catalogue were updated to the values above. New tests: `UpstreamEnergyTests` in `questionnaire/test_stage10_fixes.py`.
+
+Still open: findings 5 and 9–14, and CNG as a fuel of its own (it needs its own option and a unit in kg or m³).

@@ -121,3 +121,69 @@ class WorkspaceStaleRowTests(_Case):
         self.assertEqual(self._rows(), [('Workspace 4A', 2000.0, 800.0)])
         self.assertEqual(owned_entries(self.report).get(description__startswith='Workspace 4A').pk, pk)
         self.assertTrue(EmissionEntry.objects.filter(pk=questionnaire.pk).exists())   # only Workspace rows are swept
+
+
+class UpstreamEnergyTests(_Case):
+    """Findings 6 and 7: the upstream of each fuel on its own row; no T&D losses on top of the Turkish
+    consumption-point grid factor."""
+
+    def setUp(self):
+        super().setUp()                              # Turkish company, inventory 2025, on the platform catalogue
+        from emissions.models import EmissionFactor
+        self._factor('fuel-extraction', 'liters', 0.6)
+        self._factor('upstream-electricity', 'kwh', 0.025)
+        self._factor('transmission-losses', 'kwh', 0.02)
+        self._factor('turkey-grid', 'kwh', 0.4, scope='scope2')
+        for slug, value in (('diesel', 2.68), ('lpg', 1.5), ('fuel-oil', 3.18)):
+            self._factor(slug, 'liters', value, scope='scope1', country='turkey')
+        for slug, value in (('fuel-extraction-lpg', '0.18551'), ('fuel-extraction-fuel-oil', '0.69539')):
+            EmissionFactor.objects.create(
+                slug=slug, country='global', year=2024, standard='defra', name=slug, scope='scope3',
+                category='fuel_energy', unit='liters', factor_kg_co2e=value, source='defra',
+                is_active=True, is_default=False)
+
+    def _k3c3(self):
+        return sorted((e.emission_factor.slug, round(float(e.quantity), 3), round(float(e.calculated_co2e_kg), 3))
+                      for e in self._entries() if e.description.startswith('Questionnaire step K3C3-INFO'))
+
+    def _method_notes(self, step):
+        answers = dict(self.report.steps.values_list('step_id', 'answer'))
+        return [n for n in uncalculated_notes(answers, 2025, self.company)
+                if n['step_id'] == step and n['kind'] == 'method']
+
+    def test_each_fuel_goes_on_the_upstream_row_of_that_fuel(self):
+        # 10,000 L of LPG was 10,000 x 0.6 (the diesel row) = 6,000 kg; DEFRA's LPG row gives 1,855.1 kg.
+        self._step('3A-5', {'diesel': '500 litre', 'lpg': '10000 litre', 'fuel_oil': '100 litre'})
+        self._step('K3C3-INFO', 'confirmed')
+        self.assertEqual(self._k3c3(), [('fuel-extraction', 500.0, 300.0),
+                                        ('fuel-extraction-fuel-oil', 100.0, 69.539),
+                                        ('fuel-extraction-lpg', 10000.0, 1855.1)])
+
+    def test_a_fuel_without_an_official_row_for_the_year_stays_on_the_catalogue_source(self):
+        from emissions.models import EmissionFactor
+        # First published after 2025, in two editions (a source with one row is not dated by edition).
+        row = EmissionFactor.objects.get(slug='fuel-extraction-lpg')
+        EmissionFactor.objects.filter(pk=row.pk).update(year=2026)
+        row.pk, row.year = None, 2027
+        row.save()
+        self._step('3A-5', {'diesel': '500 litre', 'lpg': '1000 litre'})
+        self._step('K3C3-INFO', 'confirmed')
+        self.assertEqual(self._k3c3(), [('fuel-extraction', 1500.0, 900.0)])
+
+    def test_no_losses_are_added_on_turkish_grid_electricity(self):
+        # 50,000 kWh was given 1,000 kg of T&D losses on top of a factor that already holds them.
+        self._step('4A-1', '50000 kWh')
+        self._step('K3C3-INFO', 'confirmed')
+        self.assertEqual(self._k3c3(), [('upstream-electricity', 50000.0, 1250.0)])
+        notes = self._method_notes('K3C3-INFO')
+        self.assertEqual(len(notes), 1)
+        self.assertIn('already includes those losses', notes[0]['en'])
+        self.assertIn('zaten içerir', notes[0]['tr'])
+        self.assertIn('50,000', notes[0]['en'])
+
+    def test_lpg_or_natural_gas_vehicle_says_it_is_calculated_as_lpg(self):
+        self._step('3B-5', {'EQ-3B-01': 'lpg_cng'})
+        notes = self._method_notes('3B-7')
+        self.assertEqual(len(notes), 1)
+        self.assertIn('LPG factor', notes[0]['en'])
+        self.assertIn('LPG faktörüyle', notes[0]['tr'])

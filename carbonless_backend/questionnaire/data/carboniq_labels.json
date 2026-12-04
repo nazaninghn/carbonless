@@ -2257,8 +2257,8 @@
         "en": "Petrol"
       },
       "lpg_cng": {
-        "tr": "LPG / Doğalgaz (CNG/LNG)",
-        "en": "LPG / Natural gas (CNG/LNG)"
+        "tr": "LPG / Doğalgaz (CNG/LNG) — LPG faktörüyle hesaplanır",
+        "en": "LPG / Natural gas (CNG/LNG) — calculated with the LPG factor"
       },
       "electric": {
         "tr": "Elektrik → Kapsam 2'ye aktarılır",

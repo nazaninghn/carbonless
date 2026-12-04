@@ -789,13 +789,61 @@ def _litres(raw):
     return qty if qty and unit.lower() in ('litre', 'liter', 'l', 'lt') else None
 
 
-def _upstream_energy(A, groups, skip_sites=frozenset(), uk_sites=frozenset(), year=None):
+# Upstream (well-to-tank) of a liquid fuel: the row of each fuel. Diesel is the catalogue's own source;
+# the other three exist under the DEFRA standard only (EXTRA_SLUGS of build_defra_factors.py).
+_FUEL_UPSTREAM = (('diesel', 'fuel-extraction', 'motorin', 'diesel'),
+                  ('petrol', 'fuel-extraction-petrol', 'benzin', 'petrol'),
+                  ('fuel_oil', 'fuel-extraction-fuel-oil', 'fuel oil', 'fuel oil'),
+                  ('lpg', 'fuel-extraction-lpg', 'LPG', 'LPG'))
+
+
+def _official_fuel_upstream(slug, year):
+    """True when DEFRA publishes the upstream row `slug` for an inventory of `year` (that edition or an
+    earlier one)."""
+    from emissions.factor_lookup import pick_factor, use_standard
+    with use_standard('defra'):
+        return pick_factor(slug, 'global', year) is not None
+
+
+def _turkish_grid_sites(company):
+    """site name (lower case, '' = no facility) -> True when its electricity is on the Turkish grid, whose
+    official factor is a consumption-point factor: the losses up to the meter are inside it."""
+    from emissions.factor_lookup import facility_grid_slug
+    from .serializers import is_turkish_company
+    countries = {}
+    if company is not None:
+        from companies.models import Facility
+        countries = {f.name.strip().lower(): (f.country or '').strip() for f in Facility.objects.filter(company=company)}
+    turkish_company = company is None or is_turkish_company(company)
+
+    def on_turkish_grid(name):
+        country = countries.get(name)
+        return facility_grid_slug(country) == 'turkey-grid' if country else turkish_company
+    return on_turkish_grid
+
+
+def turkish_grid_kwh(groups, skip_sites=frozenset(), turkish_grid=None):
+    """kWh of 4A-1 and 4A-EV on the Turkish grid: no T&D losses are added for them in Category 3."""
+    if turkish_grid is None:
+        return 0
+    site = lambda a: str(a.get('facility_name') or '').strip().lower()
+    kwh = sum(a['quantity'] for a in groups.get('4A-1', []) if site(a) not in skip_sites and turkish_grid(site(a)))
+    if turkish_grid(''):
+        kwh += sum(a.get('kwh', 0) for a in groups.get('4A-EV', []))
+    return kwh
+
+
+def _upstream_energy(A, groups, skip_sites=frozenset(), uk_sites=frozenset(), year=None, turkish_grid=None):
     """K3C3 "confirmed": upstream electricity and T&D losses on the kWh of
     4A-1 (and of EV charging counted in 4A-EV); fuel extraction on litres of
     liquid fuel (3A-5 diesel / fuel oil / LPG, vehicles). The kWh of a
     facility whose electricity is not calculated (`skip_sites`, lower-case
     names) stays out here too — it is reported as pending, not counted in one
-    category and missing from the other."""
+    category and missing from the other.
+
+    T&D losses are not added for electricity on the Turkish grid (`turkish_grid`): the ministry's
+    consumption-point factor used in Scope 2 already holds the losses up to the connection
+    (audit/stage10, finding 7)."""
     if A.get('K3C3-INFO') != 'confirmed':
         return []
     site = lambda a: str(a.get('facility_name') or '').strip().lower()
@@ -821,23 +869,40 @@ def _upstream_energy(A, groups, skip_sites=frozenset(), uk_sites=frozenset(), ye
     if kwh:
         out.append({'slug': 'upstream-electricity', 'quantity': kwh,
                     'label': {'tr': 'Elektrik üretim zinciri (WTT)', 'en': 'Electricity supply chain (WTT)'}})
-        if kwh - uk_kwh:
-            out.append({'slug': 'transmission-losses', 'quantity': kwh - uk_kwh,
+        td_kwh = kwh - uk_kwh - turkish_grid_kwh(groups, skip_sites, turkish_grid)
+        if td_kwh > 0:
+            out.append({'slug': 'transmission-losses', 'quantity': td_kwh,
                         'label': {'tr': 'İletim ve dağıtım kayıpları', 'en': 'Transmission and distribution losses'}})
         if uk_kwh:
             out.append({'slug': 'uk-transmission-losses', 'quantity': uk_kwh,
                         'label': {'tr': 'İletim ve dağıtım kayıpları (Birleşik Krallık)',
                                   'en': 'Transmission and distribution losses (UK)'}})
-    if litres and _standard_of_step('K3C3-INFO') == 'defra':
+    standard = _standard_of_step('K3C3-INFO')
+    if litres and standard == 'defra':
         # DEFRA publishes the upstream factor per fuel: each fuel's litres go on its own row.
-        for fuel, slug, tr_name, en_name in (('diesel', 'fuel-extraction', 'motorin', 'diesel'),
-                                             ('petrol', 'fuel-extraction-petrol', 'benzin', 'petrol'),
-                                             ('fuel_oil', 'fuel-extraction-fuel-oil', 'fuel oil', 'fuel oil'),
-                                             ('lpg', 'fuel-extraction-lpg', 'LPG', 'LPG')):
+        for fuel, slug, tr_name, en_name in _FUEL_UPSTREAM:
             if by_fuel[fuel]:
                 out.append({'slug': slug, 'quantity': by_fuel[fuel],
                             'label': {'tr': f'Yakıt üretim zinciri (WTT) — {tr_name}',
                                       'en': f'Fuel supply chain (WTT) — {en_name}'}})
+    elif litres and not standard:
+        # The platform catalogue: its one source is the upstream of diesel, calculated with the official
+        # (DEFRA) row of the year like every catalogue source that has one. Petrol, fuel oil and LPG go on
+        # the DEFRA row of their own fuel of that year; where DEFRA has none at or before the year they
+        # stay on the catalogue source, as before (audit/stage10, finding 6).
+        generic = by_fuel['diesel']
+        for fuel, slug, tr_name, en_name in _FUEL_UPSTREAM[1:]:
+            if not by_fuel[fuel]:
+                continue
+            if _official_fuel_upstream(slug, year):
+                out.append({'slug': slug, 'quantity': by_fuel[fuel], 'official': 'defra',
+                            'label': {'tr': f'Yakıt üretim zinciri (WTT) — {tr_name}',
+                                      'en': f'Fuel supply chain (WTT) — {en_name}'}})
+            else:
+                generic += by_fuel[fuel]
+        if generic:
+            out.append({'slug': 'fuel-extraction', 'quantity': generic,
+                        'label': {'tr': 'Yakıt üretim zinciri (WTT)', 'en': 'Fuel supply chain (WTT)'}})
     elif litres:
         out.append({'slug': 'fuel-extraction', 'quantity': litres,
                     'label': {'tr': 'Yakıt üretim zinciri (WTT)', 'en': 'Fuel supply chain (WTT)'}})
@@ -1212,7 +1277,7 @@ def activities_for_report(answers, year, company=None, factor_exists=None):
         from companies.models import Facility
         uk = frozenset(f.name.strip().lower() for f in Facility.objects.filter(company=company)
                        if (f.country or '').strip().upper() in ('GB', 'UK'))
-    g['K3C3-INFO'] = _upstream_energy(A, g, skip, uk, year)
+    g['K3C3-INFO'] = _upstream_energy(A, g, skip, uk, year, _turkish_grid_sites(company))
     return g
 
 
@@ -1379,7 +1444,13 @@ def _resolve(activity, company=None, facility_of=None, year=None):
         kg = Decimal(str(activity['reported_kg']))
         return _calculated_factor(*activity['report_as']), kg, kg
     if 'slug' in activity:
-        factor = _factor_by_slug(activity['slug'], year)
+        if activity.get('official'):
+            # A source the catalogue does not hold itself, on the official row of the year.
+            from emissions.factor_lookup import use_standard
+            with use_standard(activity['official']):
+                factor = _factor_by_slug(activity['slug'], year)
+        else:
+            factor = _factor_by_slug(activity['slug'], year)
         if not factor:
             return None
         try:
@@ -2590,6 +2661,27 @@ def uncalculated_notes(answers, year, company=None, inventory=None):
     if A.get('K3C2-0') == 'yes' and _rows(A.get('K3C2-1')):
         note('K3C2-1', 'Sermaye malları: harcama bazlı emisyon faktörü olmadığı için hesaplanmadı.',
              'Capital goods: not calculated — no spend-based emission factor.')
+    if A.get('K3C3-INFO') == 'confirmed' and open_('4A-1'):
+        skip = frozenset()
+        if company is not None:
+            skip = frozenset([n.strip().lower() for n, _c, _k in sites_without_grid(A, company, year)]
+                             + [n.strip().lower() for n, _k in sites_pending_connection(A, company, year)])
+        included = turkish_grid_kwh(activities_for_report(answers, year, company), skip, _turkish_grid_sites(company))
+        if included:
+            note('K3C3-INFO',
+                 f'Türkiye şebekesinden alınan elektrik ({_fmt(included, 0, "tr")} kWh) için Kategori 3\'te ayrıca iletim '
+                 f've dağıtım kaybı eklenmedi: Kapsam 2\'de kullanılan Bakanlık tüketim noktası faktörü bu kayıpları '
+                 f'zaten içerir.',
+                 f'No separate transmission and distribution losses are added in Category 3 for electricity from the '
+                 f'Turkish grid ({_fmt(included, 0, "en")} kWh): the ministry consumption-point factor used in Scope 2 '
+                 f'already includes those losses.', kind='method')
+    fuels_3b = A.get('3B-5') if isinstance(A.get('3B-5'), dict) else {}
+    if A.get('3B-0') != 'no' and 'lpg_cng' in fuels_3b.values():
+        note('3B-7',
+             'LPG / doğalgaz (CNG/LNG) seçilen araçlar LPG faktörüyle hesaplanır (litre başına veya LPG\'li otomobil '
+             'km başına). Araç CNG veya LNG kullanıyorsa bu, o yakıtın faktörü değildir.',
+             'Vehicles entered as LPG / natural gas (CNG/LNG) are calculated with the LPG factor (per litre, or per km '
+             'of an LPG car). For a vehicle running on CNG or LNG this is not the factor of that fuel.', kind='method')
     if A.get('K3C3-INFO') == 'custom':
         note('K3C3-custom', 'Özel WTT / iletim kaybı faktörü: birimi doğrulanamadığı için uygulanmadı.',
              'Custom WTT / T&D factor: not applied — its unit cannot be verified.')

@@ -704,12 +704,13 @@ class DefraRowsByItemTests(_InventoryCase):
         self.assertEqual(self._pick('fuel-extraction-fuel-oil', 2025).factor_kg_co2e, Decimal('0.695390'))
         self.assertEqual(self._pick('fuel-extraction-lpg', 2025).factor_kg_co2e, Decimal('0.185510'))
 
-    def test_another_standard_and_the_catalogue_keep_one_upstream_activity(self):
+    def test_only_defra_and_the_catalogue_split_the_upstream_by_fuel(self):
+        # The catalogue takes the official (DEFRA) row of each fuel since audit/stage10, finding 6.
         from questionnaire.step_entries import activities_for_report
         answers = {'3A-0': {'answer': 'yes'}, '3A-5': {'answer': {'diesel': '1.000 litre', 'fuel_oil': '500 litre'}},
                    'K3C3-INFO': {'answer': 'confirmed'}}
         for d1, slugs in (('std_defra', ['fuel-extraction', 'fuel-extraction-fuel-oil']), ('std_ipcc', ['fuel-extraction']),
-                          (None, ['fuel-extraction'])):
+                          (None, ['fuel-extraction-fuel-oil', 'fuel-extraction'])):
             a = {**answers, **({'D1': {'ef_database': d1}} if d1 else {})}
             got = [x['slug'] for x in activities_for_report(a, 2025, self.company)['K3C3-INFO']]
             self.assertEqual(got, slugs, d1)

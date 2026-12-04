@@ -2856,9 +2856,9 @@ class ElectricityFactorDecisionTests(TestCase):
     def test_uncalculated_site_is_left_out_of_category_3_and_reported_as_pending(self):
         from .step_entries import uncalculated_notes
         self.assertEqual(self._rows('4A-1'), [('turkey-grid-distribution', 1000.0, 400.0)])
-        # only Gebze's 1.000 kWh — not Linz's 500 kWh that has no factor
-        self.assertEqual(self._rows('K3C3-INFO'), [('transmission-losses', 1000.0, 20.0),
-                                                   ('upstream-electricity', 1000.0, 25.0)])
+        # only Gebze's 1.000 kWh — not Linz's 500 kWh that has no factor. No T&D losses for Gebze: the
+        # Turkish consumption-point grid factor already holds them (audit/stage10, finding 7).
+        self.assertEqual(self._rows('K3C3-INFO'), [('upstream-electricity', 1000.0, 25.0)])
         note = next(n for n in uncalculated_notes(self._answers(), 2025, self.company) if n['step_id'] == '4A-1')
         self.assertIn('Kapsam 3 Kategori 3', note['tr'])
         self.assertIn('tamamlanmayı bekliyor', note['tr'])
@@ -2875,7 +2875,8 @@ class ElectricityFactorDecisionTests(TestCase):
         self.assertIn(f'Özel Talep #{req.pk}', linz.description)
         self.assertEqual(linz.status, 'approved')
         # Category 3 now covers Linz too, and the "not calculated" note is gone
-        self.assertEqual(self._rows('K3C3-INFO'), [('transmission-losses', 1500.0, 30.0),
+        # (T&D losses on Linz's 500 kWh only: Gebze is on the Turkish consumption-point factor)
+        self.assertEqual(self._rows('K3C3-INFO'), [('transmission-losses', 500.0, 10.0),
                                                    ('upstream-electricity', 1500.0, 37.5)])
         A = {k: _value(v) for k, v in self._answers().items()}
         self.assertEqual(sites_without_grid(A, self.company, 2025), [])
@@ -3018,9 +3019,8 @@ class TurkeyConnectionAndDesnz2025Tests(TestCase):
         self._step('4A-1', {'1': '1000 kWh', '2': '1000 kWh', '3': '500 kWh'})
         self.assertEqual(self._rows('4A-1'), [('turkey-grid-distribution', 1000.0, 469.0),
                                               ('turkey-grid-transmission', 1000.0, 436.0)])
-        # Bursa waits: also out of Category 3
-        self.assertEqual(self._rows('K3C3-INFO'), [('transmission-losses', 2000.0, 40.0),
-                                                   ('upstream-electricity', 2000.0, 50.0)])
+        # Bursa waits: also out of Category 3. No T&D losses on Turkish grid electricity (audit/stage10).
+        self.assertEqual(self._rows('K3C3-INFO'), [('upstream-electricity', 2000.0, 50.0)])
         note = next(n for n in uncalculated_notes(self._answers(), 2025, self.company)
                     if n['step_id'] == '4A-1' and 'Bursa' in n['tr'])
         self.assertIn('bağlantı türü', note['tr'])
