@@ -9,14 +9,15 @@ from emissions.models import EmissionEntry
 
 from .models import ReportField
 from .step_entries import owned_entries, uncalculated_notes
-from django.test import TestCase
-
 from . import tests as _questionnaire_tests
 from .workspace_views import _write_workspace_entries
 
 
-class _Case(TestCase):
-    """The fixture and helpers of tests.StepEntriesTests, without inheriting its tests."""
+class _Case(_questionnaire_tests.TestCase):
+    """The fixture and helpers of tests.StepEntriesTests, without inheriting its tests. The base is the
+    project's TestCase, which empties the cache before every test: the step endpoint's rate limit
+    (60 saves a minute per user) is counted there, and a plain django TestCase leaked these tests'
+    saves into the tests that follow on a fast run."""
     setUp = _questionnaire_tests.StepEntriesTests.setUp
     _factor = _questionnaire_tests.StepEntriesTests._factor
     _step = _questionnaire_tests.StepEntriesTests._step
