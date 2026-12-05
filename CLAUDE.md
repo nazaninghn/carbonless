@@ -178,7 +178,7 @@ These are non-negotiable rules established across the inventory/calculation work
 ### DO
 - **DO** keep computed CO₂e byte-for-byte identical after any mapping/attribution/exposure change. Regression guards that must always hold:
   - natural gas **10,000 m³ in a 2025 inventory = 20,667.2 kg CO₂e** (DEFRA 2025, 2.06672 kg/m³; it was 20,200 kg on the catalogue's own 2.02 until the owner's decision of 2026-12-03)
-  - electricity **50,000 kWh ≈ 20,995 kg CO₂e**
+  - electricity **50,000 kWh on the Turkish grid, distribution connection, inventory of 2023 or later = 23,450 kg CO₂e** (ETKB 2023 form, 0.469 kg/kWh; the earlier guard of 20,995 kg belonged to the single 0.4199 factor, retired by migration 0025)
   - (smaller guard used in tests: 1,000 kWh × 0.4 = 400 kg)
 - **DO** restrict changes to **data mapping/attribution** (which facility an entry belongs to) and **aggregation/exposure** of already-computed values. These are the only calculation-adjacent things allowed to change.
 - **DO** attribute a questionnaire entry to the facility the user selected for that source; if none was selected, mark it `unassigned`.
@@ -207,7 +207,7 @@ These are non-negotiable rules established across the inventory/calculation work
   **Tests tagged `filedb_only` are multi-threaded concurrency tests. They MUST NOT run in the general suite**: Django's in-memory SQLite test database uses shared-cache table locks that raise `database table is locked` at once instead of waiting, so they fail there without any application fault. Always exclude the tag from the general run and run them separately on the file-backed `settings_test_filedb` (set `TEST_SQLITE_FILE` to a scratch path to keep it out of the system temp directory). Never "fix" such a failure by changing the test or the application.
 - **Frontend:** run the build. For UI/animation work, verify in a real browser across **desktop, mobile, and reduced-motion** — reading the code is not verification.
 - **Playwright worker policy:** against the dev server (`npm.cmd run dev`) use at most **2 workers** (`npx.cmd playwright test --workers=2`). With 4 workers on an 8-core machine the dev server and four Chromium instances saturate the CPU (about 91% mean vs 40% solo; dev-server requests about 5.6× slower) and `leave-workspace.spec.js` (Log Out) fails on its fixed time budgets, with a normal result at 1 and 2 workers. 4 workers may be used only against a production server (`npm.cmd run build` then `npm.cmd start`), and never run `next build` while a dev server is using the same `.next` directory. Use `--reporter=list,json` for unattended runs (the default HTML reporter opens a browser on failure).
-- **Regression guards that must always hold:** natural gas **10,000 m³ in a 2025 inventory = 20,667.2 kg CO₂e** (DEFRA 2025, 2.06672 kg/m³; it was 20,200 kg on the catalogue's own 2.02 until the owner's decision of 2026-12-03); electricity 50,000 kWh ≈ **20,995 kg CO₂e**.
+- **Regression guards that must always hold:** natural gas **10,000 m³ in a 2025 inventory = 20,667.2 kg CO₂e** (DEFRA 2025, 2.06672 kg/m³; it was 20,200 kg on the catalogue's own 2.02 until the owner's decision of 2026-12-03); electricity 50,000 kWh on the Turkish grid (distribution, 2023 or later) = **23,450 kg CO₂e**.
 - Clean up any temporary files you create for verification.
 
 ## Environment

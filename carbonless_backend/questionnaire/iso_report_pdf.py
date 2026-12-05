@@ -340,6 +340,9 @@ _PFC_MARKERS = ('pfc', 'cf4', 'c2f6', 'perfluoro', 'perflor')
 _SF6_MARKERS = ('sf6', 'sf₆', 'sulphur hexafluoride', 'sulfur hexafluoride',
                 'kükürt heksaflorür')
 _NF3_MARKERS = ('nf3', 'nf₃', 'nitrogen trifluoride', 'azot triflorür')
+_CH4_MARKERS = ('methane', 'metan', '(ch4)', '(ch₄)')
+_N2O_MARKERS = ('nitrous oxide', 'azot oksit', '(n2o)', '(n₂o)')
+_CO2_MARKERS = ('co2 fire', 'co₂ fire', 'co2 yangın', 'co₂ yangın', 'carbon dioxide', 'karbondioksit')
 
 
 # EmissionFactor names its gas columns in ASCII; this report prints them with
@@ -372,6 +375,14 @@ def gas_column_for(row):
         # NF₃ has no column of its own in the ISO layout; it is reported with
         # the other fluorinated gases rather than dropped.
         return 'PFC'
+    # A release of methane, nitrous oxide or carbon dioxide itself (a DEFRA row of these gases carries no
+    # split) belongs in that gas's own column, not with the HFCs (audit/stage10, finding 12).
+    if any(m in name for m in _CH4_MARKERS):
+        return 'CH₄'
+    if any(m in name for m in _N2O_MARKERS):
+        return 'N₂O'
+    if any(m in name for m in _CO2_MARKERS):
+        return 'CO₂'
     return 'HFC'
 
 

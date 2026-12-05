@@ -188,3 +188,22 @@ class UpstreamEnergyTests(_Case):
         self.assertEqual(len(notes), 1)
         self.assertIn('LPG factor', notes[0]['en'])
         self.assertIn('LPG faktörüyle', notes[0]['tr'])
+
+
+class GasColumnTests(_Case):
+    """Finding 12: a fugitive row without a per-gas split is placed by the gas it names."""
+
+    def test_methane_nitrous_oxide_and_carbon_dioxide_have_their_own_columns(self):
+        from .iso_report_pdf import gas_column_for
+        row = lambda name: {'category': 'fugitive_emissions', 'name': name}
+        self.assertEqual(gas_column_for(row('Methane (CH4)')), 'CH₄')
+        self.assertEqual(gas_column_for(row('Metan (CH4)')), 'CH₄')
+        self.assertEqual(gas_column_for(row('Nitrous Oxide (N2O)')), 'N₂O')
+        self.assertEqual(gas_column_for(row('Azot Oksit (N2O)')), 'N₂O')
+        self.assertEqual(gas_column_for(row('CO2 fire suppression')), 'CO₂')
+        self.assertEqual(gas_column_for(row('CO2 yangın söndürme')), 'CO₂')
+        # unchanged
+        self.assertEqual(gas_column_for(row('R-410A')), 'HFC')
+        self.assertEqual(gas_column_for(row('R-134a (HFC-134a)')), 'HFC')
+        self.assertEqual(gas_column_for(row('SF6 (Sulphur hexafluoride)')), 'SF₆')
+        self.assertEqual(gas_column_for({'category': 'electricity', 'name': 'Methane (CH4)'}), 'CO₂')

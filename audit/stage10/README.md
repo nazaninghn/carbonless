@@ -79,3 +79,24 @@ Findings 5–14 are untouched.
 Three tests that pinned T&D losses on Turkish electricity and one that pinned a single upstream activity on the catalogue were updated to the values above. New tests: `UpstreamEnergyTests` in `questionnaire/test_stage10_fixes.py`.
 
 Still open: findings 5 and 9–14, and CNG as a fuel of its own (it needs its own option and a unit in kg or m³).
+
+## Third set (2026-12-04, branch `fix/stage10-gas-column-and-guard`)
+
+| Finding | What changed | A number changes? |
+|---|---|---|
+| 12 | A fugitive row with no per-gas split that names methane, nitrous oxide or carbon dioxide is printed in that gas's own column of the ISO report, not under HFC. `iso_report_pdf.gas_column_for` | No total changes; the gas columns do |
+| 14 | `CLAUDE.md` states the electricity guard the platform gives: 50,000 kWh on the Turkish grid, distribution, 2023 or later = 23,450 kg | No |
+
+## Production, corrected
+
+The Render dashboard shows every commit deployed (`3ca8a2b` live). The earlier statement that the deploy had not happened was wrong. What is true: the public factor list of production still states no official factor, although 192 of its 294 rows are in `catalogue_official.json` with a matching unit, and the same request against a fresh database at the same commit states 149. The code looks for active rows of the DEFRA / GHG Protocol standards for those sources; in production it finds none. Whether those rows are missing or inactive in the production database can only be read there (Render shell or deploy log); it is not established.
+
+### Cause and fix (2026-12-05, read in the Render shell and settings by the owner)
+
+The production database held no row of any standard: DEFRA 0, IPCC 0, GHG Protocol 0. The service's Build Command was a hand-written command line, not `./build.sh`, so the seed commands added to `build.sh` later never ran in production. The owner ran `seed_defra_factors` and `seed_ipcc_ghg_factors` in the shell (DEFRA 1,820 rows, 1,651 active; IPCC 180; GHG Protocol 180) and set the Build Command to `./build.sh`; the deploy that followed succeeded.
+
+Public factor list of production afterwards, `?entry_year=2025`: 294 rows, 192 with an official factor (154 DEFRA, 38 GHG Protocol), 102 without an official source and unchanged; natural gas 2.06672 kg per m³ (DEFRA 2025). Without a year the list gives the catalogue values, as designed. The earlier text of the Build Command was not recorded, so what else it left out is not known. Entries saved before this are not recalculated.
+
+Re-check at `3ca8a2b`: DEFRA 1,820 of 1,820, IPCC / GHG Protocol 360 of 360, selection 14,100 of 14,100, as before.
+
+Still open: findings 5, 9, 10, 11, 13; CNG as a fuel of its own; the 54 earlier copies of catalogue rows in the production database.
