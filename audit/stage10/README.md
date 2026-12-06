@@ -139,6 +139,22 @@ Not changed: the chat's free-text parser ("Ocak'ta 5.000 kWh elektrik kullandık
 
 Tests: `questionnaire/test_ambiguous_amount.py` (9), three cases in `scripts/test-carboniq-validation.mjs`.
 
+## Sixth set (2026-12-06, finding 11, on the owner's decision)
+
+The uncertainty of an inventory now counts exactly what the inventory total counts (`questionnaire/uncertainty.py`).
+
+| Part | Before | Now |
+|---|---|---|
+| Status | Entries of every status: an entry waiting for approval, a change waiting next to the approved value (so the same source twice) and drafts | Approved entries only, as the total |
+| Entries made in the form, the chat or the Workspace | Left out: they have no question to record a data source on | Counted as an estimate (activity data ±20 %, the reading the specification already gives a question whose source is not chosen), with the uncertainty of their factor |
+| Approved custom requests (in the total) | Left out | Counted as an estimate, factor base 30 % (an own factor) plus the add-on of its unit |
+
+Such a row has no question: it is listed as "Entry outside the questionnaire" / "Approved custom request", raises no advisor item and does not stop a signature. The ISO report states how many amounts and what share of the emissions were entered outside the questionnaire, and no longer calls the total "questionnaire emissions". A figure recorded with an earlier signature is printed as it was signed.
+
+No emission changes. The uncertainty percentage and interval of an inventory that has such entries, or entries waiting for approval, change.
+
+Tests: `UncertaintyCountsWhatTheTotalCountsTests` in `questionnaire/test_stage10_fixes.py` (4).
+
 ## Production, corrected
 
 The Render dashboard shows every commit deployed (`3ca8a2b` live). The earlier statement that the deploy had not happened was wrong. What is true: the public factor list of production still states no official factor, although 192 of its 294 rows are in `catalogue_official.json` with a matching unit, and the same request against a fresh database at the same commit states 149. The code looks for active rows of the DEFRA / GHG Protocol standards for those sources; in production it finds none. Whether those rows are missing or inactive in the production database can only be read there (Render shell or deploy log); it is not established.
@@ -161,4 +177,4 @@ Seen while testing, not changed: `seed_factors` reports the two `propane` rows a
 
 Re-check at `3ca8a2b`: DEFRA 1,820 of 1,820, IPCC / GHG Protocol 360 of 360, selection 14,100 of 14,100, as before.
 
-Still open: findings 5, 11, 13; CNG as a fuel of its own; the two Workspace points under "Fourth set".
+Still open: findings 5, 13; CNG as a fuel of its own; the two Workspace points under "Fourth set".

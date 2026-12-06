@@ -3237,7 +3237,8 @@ def _uncertainty_result(E, S, report, lang):
         gross = sum(by_source.values()) or 1.0
         share = lambda key: _localize_num(f'{by_source.get(key, 0.0) / gross * 100:.0f}', lang == 'tr')
         E.append(Paragraph(
-            (f'<b>Result for this inventory.</b> The questionnaire emissions of {_tonnes(unc["total_kg"])} t CO₂e carry a '
+            (f'<b>Result for this inventory.</b> The {"" if unc.get("covers_inventory_total") else "questionnaire "}'
+             f'emissions of {_tonnes(unc["total_kg"])} t CO₂e carry a '
              f'combined uncertainty of ±{unc_pct} % (±{_tonnes(unc["absolute_kg"])} t CO₂e): the result lies between '
              f'{_tonnes(unc["low_kg"])} and {_tonnes(unc["high_kg"])} t CO₂e. It combines {n_rows} emission '
              f'source{"s" if n_rows != 1 else ""}, each taken as independent of the others. Activity data: measurement '
@@ -3247,7 +3248,8 @@ def _uncertainty_result(E, S, report, lang):
              f'{share("measurement")} % of the activity data is measured, {share("invoice")} % comes from invoices or '
              f'system records and {share("estimate")} % is estimated.')
             if lang == 'en' else
-            (f'<b>Bu envanterin sonucu.</b> Anketten hesaplanan {_tonnes(unc["total_kg"])} t CO₂e emisyonun birleşik '
+            (f'<b>Bu envanterin sonucu.</b> {"Envanterdeki" if unc.get("covers_inventory_total") else "Anketten hesaplanan"} '
+             f'{_tonnes(unc["total_kg"])} t CO₂e emisyonun birleşik '
              f'belirsizliği ±%{unc_pct} (±{_tonnes(unc["absolute_kg"])} t CO₂e) olup sonuç {_tonnes(unc["low_kg"])} ile '
              f'{_tonnes(unc["high_kg"])} t CO₂e arasındadır. Hesap, birbirinden bağımsız kabul edilen {n_rows} emisyon '
              f'kaynağını birleştirir. Faaliyet verisi: ölçüm ±%1, fatura veya sistem verisi ±%7, tahmin ±%20. Emisyon '
@@ -3255,6 +3257,18 @@ def _uncertainty_result(E, S, report, lang):
              f'çok değişkenli faktörlerde (t·km, kişi·km) %15, oran faktörlerinde (kişi başına, para birimi başına) %25 '
              f'eklenir. Emisyona göre faaliyet verisinin %{share("measurement")}\'i ölçüm, %{share("invoice")}\'i fatura '
              f'veya sistem kaydı, %{share("estimate")}\'i tahmindir.'), S['body']))
+        if unc.get('outside_rows'):
+            n = unc['outside_rows']
+            outside_share = _localize_num(f'{unc.get("outside_share", 0.0):.0f}', lang == 'tr')
+            E.append(Paragraph(
+                (f'{n} amount{"s" if n != 1 else ""} ({outside_share} % of the emissions) {"were" if n != 1 else "was"} '
+                 f'entered outside the questionnaire (entry form, chat, Workspace or an approved custom request). No '
+                 f'data source is recorded for such an entry; it is counted as an estimate (±20 %), with the '
+                 f'uncertainty of its emission factor.')
+                if lang == 'en' else
+                (f'{n} tutar (emisyonların %{outside_share}\'i) anket dışında girilmiştir (kayıt formu, sohbet, Workspace '
+                 f'veya onaylı özel talep). Bu kayıtlar için veri kaynağı tutulmaz; tahmin (±%20) olarak ve emisyon '
+                 f'faktörünün belirsizliğiyle sayılmıştır.'), S['body']))
         if unc['unspecified_steps']:
             n = len(unc['unspecified_steps'])
             unspecified = _localize_num(f'{by_source.get("", 0.0) / gross * 100:.0f}', lang == 'tr')

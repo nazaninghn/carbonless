@@ -207,3 +207,83 @@ class GasColumnTests(_Case):
         self.assertEqual(gas_column_for(row('R-134a (HFC-134a)')), 'HFC')
         self.assertEqual(gas_column_for(row('SF6 (Sulphur hexafluoride)')), 'SF₆')
         self.assertEqual(gas_column_for({'category': 'electricity', 'name': 'Methane (CH4)'}), 'CO₂')
+
+
+class UncertaintyCountsWhatTheTotalCountsTests(_Case):
+    """Finding 11: the uncertainty is of the inventory total, so it counts what the total counts."""
+
+    def setUp(self):
+        super().setUp()
+        self.grid = self._factor('turkey-grid', 'kwh', 1, scope='scope2')     # 1 kg per kWh: the amount is the quantity
+
+    def _entry(self, description, kg, status='approved', factor=None, **extra):
+        return EmissionEntry.objects.create(
+            user=self.user, company=self.company, inventory=self.report, year=self.report.reporting_year, month=1,
+            quantity=kg, emission_factor=factor or self.grid, calculated_co2e_kg=kg, description=description,
+            status=status, **extra)
+
+    def _uncertainty(self):
+        from .uncertainty import inventory_uncertainty
+        return inventory_uncertainty(self.report)
+
+    def test_only_approved_entries_are_counted(self):
+        approved = self._entry('Questionnaire step 4A-1', 400)
+        self._entry('Questionnaire step 4A-1', 900, status='submitted', replaces_entry=approved)   # a change that waits
+        self._entry('Questionnaire step 3A-5', 700, status='submitted')
+        self._entry('Questionnaire step 3A-5', 50, status='draft')
+        u = self._uncertainty()
+        self.assertEqual([(r['step_id'], r['co2e_kg']) for r in u['rows']], [('4A-1', 400.0)])
+        self.assertEqual(u['total_kg'], 400.0)
+
+    def test_an_entry_outside_the_questionnaire_is_counted_as_an_estimate(self):
+        from emissions.inventory import approved_year_total_kg
+        self._entry('Questionnaire step 4A-1', 400)
+        self._entry(f'Workspace 4A (report {self.report.id})', 100)
+        self._entry('typed in the entry form', 60)
+        u = self._uncertainty()
+        self.assertEqual(u['total_kg'], 560.0)
+        self.assertEqual(u['total_kg'], approved_year_total_kg(self.company, self.report.reporting_year, self.report))
+        outside = [r for r in u['rows'] if not r['step_id']]
+        self.assertEqual(len(outside), 2)
+        for row in outside:
+            self.assertEqual((row['source'], row['source_state'], row['activity_percent']), ('estimate', 'outside', 20.0))
+            self.assertEqual(row['label_en'], 'Entry outside the questionnaire')
+            self.assertEqual(row['label_tr'], 'Anket dışı kayıt')
+            self.assertEqual(row['factor_base_percent'], 15.0)                  # the fixture's factor: Turkish official source
+            self.assertEqual(row['row_percent'], 25.0)                          # sqrt(20² + 15²)
+        self.assertEqual((u['outside_rows'], u['outside_share']), (2, 28.57))   # 160 of 560
+        self.assertTrue(u['covers_inventory_total'])
+        # An outside row is no question: it is not a share of one and nothing is asked about it.
+        self.assertEqual(set(u['step_share_percent']), {'4A-1'})
+        self.assertEqual(u['unspecified_steps'], ['4A-1'])
+
+    def test_an_approved_custom_request_is_counted_with_the_base_of_an_own_factor(self):
+        from emissions.models import CustomEmissionRequest
+        self._entry('Questionnaire step 4A-1', 400)
+        CustomEmissionRequest.objects.create(
+            user=self.user, company=self.company, inventory=self.report, scope='scope3', category_name='c',
+            source_name='Courier', description='d', unit='tonne-km', quantity=10, year=self.report.reporting_year,
+            month=1, status='approved', approved_factor_kg_co2e=5, calculated_co2e_kg=50)
+        CustomEmissionRequest.objects.create(
+            user=self.user, company=self.company, inventory=self.report, scope='scope3', category_name='c',
+            source_name='Waiting', description='d', unit='kg', quantity=10, year=self.report.reporting_year,
+            month=1, status='pending', calculated_co2e_kg=999)
+        u = self._uncertainty()
+        self.assertEqual(u['total_kg'], 450.0)
+        row = next(r for r in u['rows'] if r['factor'] == 'Courier')
+        self.assertEqual((row['label_en'], row['source_state']), ('Approved custom request', 'outside'))
+        self.assertEqual((row['factor_base_percent'], row['factor_addon_percent']), (30.0, 15.0))
+        self.assertEqual(row['row_percent'], 39.05)                             # sqrt(20² + 30² + 15²)
+
+    def test_an_outside_row_raises_nothing_for_the_advisor(self):
+        from .models import AdvisorApproval
+        from .uncertainty import sync_data_quality_approvals
+        from emissions.models import EmissionFactor
+        wide = EmissionFactor.objects.create(
+            slug='wide', country='global', year=2025, name='wide', scope='scope3', category='business_travel',
+            unit='km', factor_kg_co2e=1, source='generic', uncertainty_percent=80)
+        self._entry('typed in the entry form', 100, factor=wide)
+        u = self._uncertainty()
+        self.assertEqual([r['flagged'] for r in u['rows']], [True])              # sqrt(20² + 80²) is above 60 %
+        sync_data_quality_approvals(self.report)
+        self.assertFalse(AdvisorApproval.objects.filter(report=self.report).exists())

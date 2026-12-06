@@ -29,6 +29,14 @@ A "measurement" without a document (UT-01) is not accepted as one: it is counted
 record is uploaded. A claim the advisor rejects is counted as an estimate (own factor: 30 %) as well.
 A row under 1 % of the total whose source is not stated may be accepted as an estimate, up to 5 % of the
 total in all. While an item waits for the advisor the inventory cannot be signed.
+
+What is counted (owner's decision 2026-12-06, audit/stage10 finding 11): exactly what the inventory total
+counts. Approved entries only: an entry that waits for approval, a change waiting next to the approved value
+and a draft are in no total, so they are in no uncertainty either. And every approved amount, not only the
+questionnaire's: an entry made in the form, the chat or the Workspace, and an approved custom request, has no
+question to record its data source on, so it is counted as an estimate (the cautious reading, as for a
+question whose source is not chosen) with the uncertainty of its factor. Such a row is listed with an empty
+step_id and source_state 'outside'; it raises nothing for the advisor and does not stop a signature.
 """
 from decimal import Decimal
 from math import sqrt
@@ -222,13 +230,35 @@ def factor_percent(factor, supplier_declared=False):
         base = BASE_OFFICIAL_TR
     else:
         base = BASE_GLOBAL
-    unit = str(factor.unit or '').strip().lower()
-    addon = ADDON_MULTI if unit in _MULTI_UNITS else ADDON_RATIO if unit in _RATIO_UNITS else ADDON_SINGLE
+    addon = _addon(factor.unit)
     return sqrt(base ** 2 + addon ** 2), base, addon
 
 
+OUTSIDE_STATE = 'outside'
+_OUTSIDE_LABEL = {'tr': 'Anket dışı kayıt', 'en': 'Entry outside the questionnaire'}
+_CUSTOM_LABEL = {'tr': 'Onaylı özel talep', 'en': 'Approved custom request'}
+
+
+def _addon(unit):
+    unit = str(unit or '').strip().lower()
+    return ADDON_MULTI if unit in _MULTI_UNITS else ADDON_RATIO if unit in _RATIO_UNITS else ADDON_SINGLE
+
+
+def _outside_row(label, name, name_tr, kg, u_ef, base, addon):
+    """A row for an approved amount that no question of the questionnaire produced: counted as an estimate."""
+    u_a = ACTIVITY_PERCENT[ESTIMATE]
+    u_row = sqrt(u_a ** 2 + u_ef ** 2)
+    return {
+        'step_id': '', 'label_tr': label['tr'], 'label_en': label['en'], 'factor': name, 'factor_tr': name_tr,
+        'co2e_kg': round(kg, 4), 'source': ESTIMATE, 'source_state': OUTSIDE_STATE, 'detail': '',
+        'activity_percent': u_a, 'factor_base_percent': base, 'factor_addon_percent': addon,
+        'factor_percent': round(u_ef, 2), 'row_percent': round(u_row, 2),
+        'absolute_kg': round(abs(kg) * u_row / 100, 4), 'flagged': u_row > ROW_FLAG_PERCENT,
+    }
+
+
 def inventory_uncertainty(report):
-    """The uncertainty of an inventory, from its questionnaire entries.
+    """The uncertainty of an inventory, from everything its total counts (see the module text).
 
     {total_kg, absolute_kg, percent, low_kg, high_kg, rows, flagged, unspecified_steps, small_rows,
      accepted_small_share, pending_approvals}
@@ -238,10 +268,15 @@ def inventory_uncertainty(report):
     from .step_entries import entry_group, question_label
     ctx = _Context(report)
     rows, unspecified = [], []
-    for entry in entries_of(report).select_related('emission_factor').order_by('pk'):
+    for entry in entries_of(report).filter(status='approved').select_related('emission_factor').order_by('pk'):
         step = entry_group(entry.description)
         kg = float(entry.calculated_co2e_kg or Decimal('0'))
-        if not step or not kg:
+        if not kg:
+            continue
+        if not step:
+            factor = entry.emission_factor
+            rows.append(_outside_row(_OUTSIDE_LABEL, factor.name, factor.name_tr or factor.name, kg,
+                                     *factor_percent(factor)))
             continue
         u_a, source, state = ctx.activity(step)
         if state == 'unspecified' and step not in unspecified:
@@ -257,6 +292,16 @@ def inventory_uncertainty(report):
             'row_percent': round(u_row, 2), 'absolute_kg': round(abs(kg) * u_row / 100, 4),
             'flagged': u_row > ROW_FLAG_PERCENT,
         })
+    from emissions.inventory import counted_custom_requests
+    for request in counted_custom_requests(report.company, report.reporting_year, report).order_by('pk'):
+        kg = float(request.calculated_co2e_kg or Decimal('0'))
+        if not kg:
+            continue
+        # Its factor was proposed by the organisation or set by the advisor for this one source: the base of an
+        # own factor, with the add-on of its unit.
+        addon = _addon(request.unit)
+        rows.append(_outside_row(_CUSTOM_LABEL, request.source_name, request.source_name, kg,
+                                 sqrt(BASE_OWN ** 2 + addon ** 2), BASE_OWN, addon))
     total = sum(r['co2e_kg'] for r in rows)
     gross = sum(abs(r['co2e_kg']) for r in rows)
     absolute = sqrt(sum(r['absolute_kg'] ** 2 for r in rows))
@@ -264,7 +309,9 @@ def inventory_uncertainty(report):
     by_step = {}
     for r in rows:
         r['share_percent'] = round(abs(r['co2e_kg']) / gross * 100, 2) if gross else 0.0
-        by_step[r['step_id']] = by_step.get(r['step_id'], 0.0) + (abs(r['co2e_kg']) / gross * 100 if gross else 0.0)
+        if r['step_id']:
+            by_step[r['step_id']] = by_step.get(r['step_id'], 0.0) + (abs(r['co2e_kg']) / gross * 100 if gross else 0.0)
+    outside = [r for r in rows if r['source_state'] == OUTSIDE_STATE]
     accepted = sum(share for step, share in by_step.items()
                    if any(r['step_id'] == step and r['source_state'] == 'accepted_small' for r in rows))
     small = [step for step in unspecified
@@ -276,6 +323,11 @@ def inventory_uncertainty(report):
         'small_rows': small, 'step_share_percent': {k: round(v, 2) for k, v in by_step.items()},
         'accepted_small_share': round(accepted, 2), 'row_flag_percent': ROW_FLAG_PERCENT,
         'pending_approvals': sum(1 for status in ctx.decisions.values() if status == 'pending'),
+        # Everything the inventory total counts is in the rows (a figure recorded with an earlier signature has
+        # no such key: it covered the questionnaire's entries only).
+        'covers_inventory_total': True,
+        'outside_rows': len(outside),
+        'outside_share': round(sum(abs(r['co2e_kg']) for r in outside) / gross * 100, 2) if gross else 0.0,
         # Figures entered as one total (less precise; no numeric effect on the percentages above).
         'total_entry_steps': list(dict.fromkeys(r['step_id'] for r in rows if r['detail'] == TOTAL)),
         'total_entry_share': round(sum(abs(r['co2e_kg']) for r in rows if r['detail'] == TOTAL) / gross * 100, 2) if gross else 0.0,
@@ -331,7 +383,8 @@ def sync_data_quality_approvals(report):
                 f'factor (30 %).'))
     flagged = {}
     for r in inventory_uncertainty(report)['flagged']:
-        flagged.setdefault(r['step_id'], []).append(r)
+        if r['step_id']:                # an advisor item belongs to a question; an outside row has none
+            flagged.setdefault(r['step_id'], []).append(r)
     for step, rows in flagged.items():
         worst = max(rows, key=lambda r: r['row_percent'])
         wanted[(step, UT_ROW)] = ('Tutarsızlık', 'high', (
