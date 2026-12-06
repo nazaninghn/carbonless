@@ -13,7 +13,7 @@ import { useToast } from '@/components/ToastProvider';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { isFutureMonth, futurePeriodMessage } from '@/lib/periods';
 import { autoDescriptionLabel, entrySourceLabel, isLinkedDescription, isAnnualEntry, entryPeriodLabel } from '@/lib/entryDescription';
-import { parseLocalizedNumber } from '@/lib/utils/numbers';
+import { parseLocalizedNumber, isAmbiguousNumber, ambiguousNumberMessage } from '@/lib/utils/numbers';
 import Scope3EntryForm from '@/components/dashboard/Scope3EntryForm';
 import useCountUp from '@/lib/hooks/useCountUp';
 import { DASHBOARD_ANIM_STYLES } from '@/lib/constants/dashboardAnimations';
@@ -642,6 +642,10 @@ export default function EmissionsTab({
       setFormError(tr ? 'Lütfen emisyon kaynağı seçin.' : 'Please select an emission source.');
       return;
     }
+    if (isAmbiguousNumber(quantity)) {
+      setFormError(ambiguousNumberMessage(quantity, tr ? 'tr' : 'en'));
+      return;
+    }
     if (!(parseLocalizedNumber(quantity) > 0)) {
       setFormError(tr ? 'Geçerli bir miktar girin.' : 'Please enter a valid quantity.');
       return;
@@ -784,6 +788,10 @@ export default function EmissionsTab({
     // and no pre-submit check, so an entry could be edited down to 0 or a
     // negative quantity (silently rejected by the backend as a raw
     // "Update failed" toast instead of this friendly message).
+    if (isAmbiguousNumber(editQty)) {
+      toast.error(ambiguousNumberMessage(editQty, tr ? 'tr' : 'en'));
+      return;
+    }
     if (!(parseLocalizedNumber(editQty) > 0)) {
       toast.error(tr ? 'Geçerli bir miktar girin.' : 'Please enter a valid quantity.');
       return;
@@ -888,6 +896,10 @@ export default function EmissionsTab({
     if (cSaving) return;
     // Same guard as handleAdd's — this form's quantity input had no min="0"
     // and no pre-submit check.
+    if (isAmbiguousNumber(cQty)) {
+      toast.error(ambiguousNumberMessage(cQty, tr ? 'tr' : 'en'));
+      return;
+    }
     if (!(parseLocalizedNumber(cQty) > 0)) {
       toast.error(tr ? 'Geçerli bir miktar girin.' : 'Please enter a valid quantity.');
       return;

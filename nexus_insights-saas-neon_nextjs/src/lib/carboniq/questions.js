@@ -1,5 +1,5 @@
 import { COUNTRIES } from '@/lib/data/countries';
-import { parseLocalizedNumber } from '@/lib/utils/numbers';
+import { parseLocalizedNumber, isAmbiguousNumber, ambiguousNumberMessage } from '@/lib/utils/numbers';
 import { phoneOk, websiteOk, phoneMessage, websiteMessage, phoneExample } from '@/lib/companyFields';
 
 // A4's year-select options and current-year assumption/warning triggers were
@@ -7390,8 +7390,12 @@ function validateCompoundFields(fields, obj, lang) {
     // caught before it ever leaves the browser.
     if (field.type === 'numeric' || field.subtype === 'numeric') {
       const flabel = field.label?.[lang] || field.label?.en || field.id;
-      // Turkish "1.250,5" / "15.000" are valid here; normalizeCarbonIQNumbers
-      // turns them into "1250.5" / "15000" before the answer is sent.
+      // Turkish "1.250,5" is valid here; normalizeCarbonIQNumbers turns it
+      // into "1250.5" before the answer is sent. "15.000" / "2,500" can be
+      // read two ways and is refused.
+      if (isAmbiguousNumber(fv)) {
+        return { ok: false, field: field.id, message: ambiguousNumberMessage(fv, lang) };
+      }
       const n = parseLocalizedNumber(fv);
       if (Number.isNaN(n)) {
         return {
@@ -7437,7 +7441,11 @@ function validateCompoundFields(fields, obj, lang) {
 function canonicalNumber(v) {
   if (v === undefined || v === null || String(v).trim() === '') return v;
   const n = parseLocalizedNumber(v);
-  return Number.isNaN(n) ? v : String(n);
+  if (Number.isNaN(n)) return v;
+  // "2,1250" is 2.125, and "2.125" is exactly the form that reads two ways
+  // (the server's calculation would take it as 2125): keep a fourth decimal.
+  const out = String(n);
+  return isAmbiguousNumber(out) ? `${out}0` : out;
 }
 
 function normalizeCompoundNumbers(fields, obj) {
@@ -7707,6 +7715,9 @@ export function validateCarbonIQAnswer(question, value, answers = {}, lang = 'en
     const s = String(value).trim();
     const spaceIdx = s.indexOf(' ');
     const amountStr = spaceIdx === -1 ? s : s.slice(0, spaceIdx);
+    if (isAmbiguousNumber(amountStr)) {
+      return { ok: false, message: ambiguousNumberMessage(amountStr, lang) };
+    }
     if (Number.isNaN(parseLocalizedNumber(amountStr))) {
       return {
         ok: false,

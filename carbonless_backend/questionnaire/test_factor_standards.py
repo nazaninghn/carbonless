@@ -690,7 +690,7 @@ class DefraRowsByItemTests(_InventoryCase):
                                   {'step': step_id, 'data': {'answer': answer}}, format='json')
             self.assertEqual(r.status_code, 200, r.content)
         step('3A-0', 'yes')
-        step('3A-5', {'diesel': '1.000 litre', 'fuel_oil': '500 litre', 'lpg': '200 litre'})
+        step('3A-5', {'diesel': '1000 litre', 'fuel_oil': '500 litre', 'lpg': '200 litre'})
         step('K3C3-INFO', 'confirmed')
         rows = {e.emission_factor.slug: (e.quantity, e.calculated_co2e_kg) for e in EmissionEntry.objects.filter(
             inventory=self.report, emission_factor__slug__startswith='fuel-extraction')}
@@ -707,7 +707,7 @@ class DefraRowsByItemTests(_InventoryCase):
     def test_only_defra_and_the_catalogue_split_the_upstream_by_fuel(self):
         # The catalogue takes the official (DEFRA) row of each fuel since audit/stage10, finding 6.
         from questionnaire.step_entries import activities_for_report
-        answers = {'3A-0': {'answer': 'yes'}, '3A-5': {'answer': {'diesel': '1.000 litre', 'fuel_oil': '500 litre'}},
+        answers = {'3A-0': {'answer': 'yes'}, '3A-5': {'answer': {'diesel': '1000 litre', 'fuel_oil': '500 litre'}},
                    'K3C3-INFO': {'answer': 'confirmed'}}
         for d1, slugs in (('std_defra', ['fuel-extraction', 'fuel-extraction-fuel-oil']), ('std_ipcc', ['fuel-extraction']),
                           (None, ['fuel-extraction-fuel-oil', 'fuel-extraction'])):

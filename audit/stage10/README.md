@@ -117,6 +117,28 @@ Seen while doing this, not changed:
 - The Workspace offers units the save has no factor for: fuel oil, diesel, LPG and coal in GJ, fuel oil and LPG in kg, biomass in any unit, "other". The preview shows an amount; the save calculates nothing and says nothing (a log line only).
 - The upstream transport panel has its own list of eleven modes with their own factors (HGV full 0.062, van 0.246, air short-haul 2.12 …). The save knows four activities: every road mode is calculated at 0.10163, every sea and inland-water mode at 0.01612, rail at 0.02779, air at 0.89939. The panel's total can differ from the saved total by a factor of two or more.
 
+## Fifth set (2026-12-06, finding 9, on the owner's decision)
+
+Confirmed, and it was deliberate: an amount with one separator and exactly three digits after it ("2,500", "2.500", "15.000") was read as thousands everywhere. For "15.000 kWh" that is what is meant; a refrigerant refill typed "2,500 kg" in the Turkish way is 2.5 kg and was saved as 2,500 kg. The text does not say which. The owner chose: such an amount is refused when it is entered.
+
+| Where | What happens now |
+|---|---|
+| Questionnaire (plain amounts, amounts with a unit, fields of compound answers), in the browser and at the step endpoint | Refused with a message in the page's language: `"2,500" can be read two ways. For 2500, type it without a separator: 2500. For a decimal number, type 2.5000.` |
+| Dashboard forms (entry, edit, custom request, own factor, Scope 3 entry, reduction target) and the four Workspace panels | Refused before saving, same message |
+| Answers already saved | Unchanged and calculated as before (`"15.000"` is still 15,000): the rule is at entry only, pinned by a test |
+
+Three faults of the same kind found on the way and fixed:
+
+- The step endpoint accepted `"2.500"` as the number 2.5 (its range checks used 2.5) while the calculation read the same text as 2,500. It is refused now.
+- A typed `2,1250` (2.125) was sent as `"2.125"`, which the calculation reads as 2,125. The browser now keeps a fourth decimal (`"2.1250"`), which is read as 2.125.
+- The suggestion card of the Workspace chat read the value of a number input (always `2.125` for 2.125) with the localized parser, as 2,125. It reads it as the number it is.
+
+Eleven test fixtures that submitted `'1.000 litre'` and one `'10.000 km'` now submit the same amounts as `'1000 litre'` and `'10000 km'`; no expected figure changed.
+
+Not changed: the chat's free-text parser ("Ocak'ta 5.000 kWh elektrik kullandık") still reads a grouped amount as thousands. It proposes an entry that states the amount it read and is saved only on confirmation.
+
+Tests: `questionnaire/test_ambiguous_amount.py` (9), three cases in `scripts/test-carboniq-validation.mjs`.
+
 ## Production, corrected
 
 The Render dashboard shows every commit deployed (`3ca8a2b` live). The earlier statement that the deploy had not happened was wrong. What is true: the public factor list of production still states no official factor, although 192 of its 294 rows are in `catalogue_official.json` with a matching unit, and the same request against a fresh database at the same commit states 149. The code looks for active rows of the DEFRA / GHG Protocol standards for those sources; in production it finds none. Whether those rows are missing or inactive in the production database can only be read there (Render shell or deploy log); it is not established.
@@ -139,4 +161,4 @@ Seen while testing, not changed: `seed_factors` reports the two `propane` rows a
 
 Re-check at `3ca8a2b`: DEFRA 1,820 of 1,820, IPCC / GHG Protocol 360 of 360, selection 14,100 of 14,100, as before.
 
-Still open: findings 5, 9, 11, 13; CNG as a fuel of its own; the two Workspace points under "Fourth set".
+Still open: findings 5, 11, 13; CNG as a fuel of its own; the two Workspace points under "Fourth set".

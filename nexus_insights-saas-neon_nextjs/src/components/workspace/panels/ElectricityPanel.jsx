@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { CheckCircle2, Loader2, Zap } from 'lucide-react';
 import { saveReportFields } from '@/lib/workspace/api';
-import { parseLocalizedNumber } from '@/lib/utils/numbers';
+import { parseLocalizedNumber, ambiguousAmongst } from '@/lib/utils/numbers';
 
 // Location-based grid emission factors (kgCO2e/kWh) — matches the backend's
 // EmissionFactor rows (carbonless_backend/emissions/seed_data.py) so a
@@ -110,6 +110,8 @@ export function ElectricityPanel({ reportId, fieldValues = {}, lang = 'en', onSa
       setSaveError(tr ? 'Önizleme modunda kaydedilemez. Gerçek rapor başlatın.' : 'Cannot save in preview mode. Start a real report.');
       return;
     }
+    const twoReadings = ambiguousAmongst([consumptionKwh, renewableOnSite, emissionFactor], lang === 'tr' ? 'tr' : 'en');
+    if (twoReadings) { setSaveError(twoReadings); return; }
     setSaving(true);
     setSaved(false);
     setSaveError('');

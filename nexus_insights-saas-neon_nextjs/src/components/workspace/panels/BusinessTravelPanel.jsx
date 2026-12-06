@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { CheckCircle2, Loader2, Briefcase, Plane, Train, Car, Plus, Trash2 } from 'lucide-react';
 import { saveReportFields } from '@/lib/workspace/api';
 import { getEmissionFactor } from '@/lib/carboniq/emission-factors';
-import { parseLocalizedNumber } from '@/lib/utils/numbers';
+import { parseLocalizedNumber, ambiguousAmongst } from '@/lib/utils/numbers';
 
 // Factors come from the shared, backend-aligned table — see emission-factors.js
 // kg CO₂e per passenger-km (air/rail) or per vehicle-km (car)
@@ -125,6 +125,8 @@ export function BusinessTravelPanel({ reportId, fieldValues = {}, lang = 'en', o
       setSaveError(tr ? 'Önizleme modunda kaydedilemez. Gerçek rapor başlatın.' : 'Cannot save in preview mode. Start a real report.');
       return;
     }
+    const twoReadings = ambiguousAmongst([...Object.values(airVals), ...Object.values(groundVals)], lang === 'tr' ? 'tr' : 'en');
+    if (twoReadings) { setSaveError(twoReadings); return; }
     setSaving(true);
     setSaved(false);
     setSaveError('');

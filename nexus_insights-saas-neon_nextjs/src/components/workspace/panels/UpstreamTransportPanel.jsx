@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Truck, Plus, Trash2, CheckCircle2, Loader2 } from 'lucide-react';
 import { saveReportFields } from '@/lib/workspace/api';
-import { parseLocalizedNumber } from '@/lib/utils/numbers';
+import { parseLocalizedNumber, ambiguousAmongst } from '@/lib/utils/numbers';
 
 // GLEC Framework v3 / DEFRA 2023 — kgCO2e per tonne-km
 const TRANSPORT_MODES = [
@@ -157,6 +157,8 @@ export function UpstreamTransportPanel({ reportId, fieldValues = {}, lang = 'en'
 
   const addShipment = useCallback(() => {
     if (!canAddDraft) return;
+    const twoReadings = ambiguousAmongst([draft.cargo_t, draft.distance_km], lang === 'tr' ? 'tr' : 'en');
+    if (twoReadings) { setSaveError(twoReadings); return; }
     const s = {
       mode: draft.mode,
       cargo_t: draftCargo,
@@ -165,7 +167,7 @@ export function UpstreamTransportPanel({ reportId, fieldValues = {}, lang = 'en'
     };
     setShipments(prev => [...prev, s]);
     setDraft({ ...EMPTY_SHIPMENT });
-  }, [draft, draftCargo, draftDist, draftTkm, canAddDraft]);
+  }, [draft, draftCargo, draftDist, draftTkm, canAddDraft, lang]);
 
   const removeShipment = useCallback((idx) => {
     setShipments(prev => prev.filter((_, i) => i !== idx));
@@ -189,6 +191,8 @@ export function UpstreamTransportPanel({ reportId, fieldValues = {}, lang = 'en'
       setSaveError(tr ? 'Önizleme modunda kaydedilemez. Gerçek rapor başlatın.' : 'Cannot save in preview mode. Start a real report.');
       return;
     }
+    const twoReadings = ambiguousAmongst([draft.cargo_t, draft.distance_km, directTotalKg], lang === 'tr' ? 'tr' : 'en');
+    if (twoReadings) { setSaveError(twoReadings); return; }
     let finalShipments = shipments;
     if (canAddDraft && entryMethod === 'shipment_detail') {
       finalShipments = [...shipments, {

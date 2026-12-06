@@ -7,7 +7,7 @@
 // Server rules: carbonless_backend/emissions/serializers.py (CustomEmissionRequestSerializer).
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/utils/api';
-import { parseLocalizedNumber } from '@/lib/utils/numbers';
+import { parseLocalizedNumber, ambiguousAmongst } from '@/lib/utils/numbers';
 
 const UNITS = ['kg', 'tonne', 'litre', 'm3', 'kWh', 'MWh', 'GJ', 'km', 'tonne-km', 'unit'];
 const SOURCE_TYPES = [
@@ -66,6 +66,8 @@ export default function OwnFactorForm({ reportId, year, questionId, questionLabe
     if (saving) return;
     const qty = parseLocalizedNumber(quantity);
     const ef = parseLocalizedNumber(factor);
+    const twoReadings = ambiguousAmongst([quantity, factor], tr ? 'tr' : 'en');
+    if (twoReadings) return setError(twoReadings);
     if (!name.trim()) return setError(tr ? 'Kaynağın adını yazın.' : 'Write the name of the source.');
     if (!(qty > 0)) return setError(tr ? 'Geçerli bir miktar girin.' : 'Enter a valid quantity.');
     if (!(ef > 0)) return setError(tr ? 'Geçerli bir emisyon faktörü girin (birim başına kg CO₂e).' : 'Enter a valid emission factor (kg CO₂e per unit).');

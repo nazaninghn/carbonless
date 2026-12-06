@@ -7,7 +7,7 @@ import { pickInventory } from '@/lib/activeInventory';
 import { Plus, Target, X, TrendingDown, Zap, Calendar, Pencil, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/ToastProvider';
 import ConfirmDialog from '@/components/ConfirmDialog';
-import { parseLocalizedNumber } from '@/lib/utils/numbers';
+import { parseLocalizedNumber, ambiguousAmongst } from '@/lib/utils/numbers';
 import { catLabel } from '@/lib/constants/emissions';
 
 // A number put into an input, in the UI language ("0,58" in Turkish), without
@@ -53,6 +53,8 @@ function currentYear() { return new Date().getFullYear(); }
 // The amount fields are text (so "15,25" and "1.250,5" can be typed), which
 // drops the browser's own min/max checks — these replace them.
 function targetNumbersError(baseEmit, reducePct, tr) {
+  const twoReadings = ambiguousAmongst([baseEmit, reducePct], tr ? 'tr' : 'en');
+  if (twoReadings) return twoReadings;
   const base = parseLocalizedNumber(baseEmit);
   const pct = parseLocalizedNumber(reducePct);
   if (!(base > 0)) return tr ? 'Geçerli bir baz emisyon girin.' : 'Enter a valid base emission.';

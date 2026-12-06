@@ -300,6 +300,12 @@ def _validate_text_value(value, q, errors_prefix='', lang='en'):
         amount, unit = _split_amount_unit(s, units)
         if _is_empty(amount):
             return None
+        # "2.500" passes as the number 2.5 here and is calculated as 2500 (step_entries reads a typed amount
+        # with parse_localized_number): the same text, two amounts. Refused, with what to type instead. Only a
+        # typed string can be ambiguous; a JSON number is the number it is.
+        from chat.local_parser import ambiguous_number_message, is_ambiguous_number
+        if isinstance(value, str) and is_ambiguous_number(amount):
+            return errors_prefix + ambiguous_number_message(amount, lang)
         if not _is_valid_number(amount):
             return _msg(lang, 'expected_number', prefix=errors_prefix, value=value)
         # Every numeric question in this questionnaire is a physical quantity

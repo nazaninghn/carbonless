@@ -44,7 +44,7 @@ def post_scenario(client, report, gas='10000 m³', kwh='50000 kWh'):
                          {'step': step_id, 'data': {'answer': answer}}, format='json')
         assert r.status_code == 200, r.content
     step('2A-2', SITES)
-    step('3A-5', {'natural_gas': gas, 'diesel': '1.000 litre'})
+    step('3A-5', {'natural_gas': gas, 'diesel': '1000 litre'})
     step('4A-1', {'1': kwh})
     step('K3C4-2', {'items': [{'transport_mode': 'TM-01', 'load_tonne': '5', 'distance_km': '100'}], 'draft': {}})
 

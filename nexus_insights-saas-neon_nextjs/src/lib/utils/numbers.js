@@ -45,3 +45,30 @@ export function parseLocalizedNumber(raw) {
 
   return parseFloat(s.replace(',', '.'));
 }
+
+// "2,500" / "15.000": one separator, exactly three digits after it and one
+// to three digits (not starting with 0) before it. The same text is two
+// thousand five hundred to one person and two and a half to another, and
+// nothing in it says which. parseLocalizedNumber reads it as thousands; a
+// form refuses it before saving (owner's decision, audit/stage10 finding 9)
+// so that no amount is saved a thousand times too large or too small.
+// Same rule in carbonless_backend/chat/local_parser.py (is_ambiguous_number).
+export function isAmbiguousNumber(raw) {
+  const s = String(raw ?? '').trim().replace(/[\s\u00a0]/g, '');
+  return /^[-+]?[1-9]\d{0,2}[.,]\d{3}$/.test(s);
+}
+
+// What to type instead, in the language of the page.
+export function ambiguousNumberMessage(raw, lang) {
+  const s = String(raw ?? '').trim().replace(/[\s\u00a0]/g, '');
+  const [whole, rest] = s.replace(/^[-+]/, '').split(/[.,]/);
+  return lang === 'tr'
+    ? `"${s}" iki şekilde okunabilir. ${whole}${rest} için ayırıcı olmadan yazın: ${whole}${rest}. Ondalık bir sayı için şöyle yazın: ${whole},${rest}0.`
+    : `"${s}" can be read two ways. For ${whole}${rest}, type it without a separator: ${whole}${rest}. For a decimal number, type ${whole}.${rest}0.`;
+}
+
+// The first of some typed amounts that is ambiguous -> its message, else ''.
+export function ambiguousAmongst(values, lang) {
+  const hit = (values || []).find(v => v !== null && v !== undefined && isAmbiguousNumber(v));
+  return hit === undefined ? '' : ambiguousNumberMessage(hit, lang);
+}

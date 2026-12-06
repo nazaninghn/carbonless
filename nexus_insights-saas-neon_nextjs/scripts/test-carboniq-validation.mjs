@@ -43,7 +43,8 @@ try {
   }
   writeFileSync(join(scratch, 'questions.mjs'), src);
   const Q = await import(pathToFileURL(join(scratch, 'questions.mjs')));
-  const { parseLocalizedNumber } = await import(pathToFileURL(join(scratch, 'numbers.mjs')));
+  const N = await import(pathToFileURL(join(scratch, 'numbers.mjs')));
+  const { parseLocalizedNumber } = N;
   const q = (id) => Q.getQuestionById(id);
   const check = (id, value, answers = {}) => Q.validateCarbonIQAnswer(q(id), value, answers, 'en');
 
@@ -52,6 +53,42 @@ try {
     assert.equal(parseLocalizedNumber('0,469'), 0.469);
     assert.equal(parseLocalizedNumber('15.000'), 15000);
     assert.equal(parseLocalizedNumber('1.234.567,89'), 1234567.89);
+  });
+
+  test('an amount that reads two ways is refused, with what to type instead', () => {
+    const { isAmbiguousNumber, ambiguousNumberMessage, ambiguousAmongst } = N;
+    for (const s of ['2,500', '2.500', '15.000', '15,000', '125.500', ' 2,500 ']) assert.equal(isAmbiguousNumber(s), true, s);
+    for (const s of ['2500', '2,5', '2.5', '2,5000', '2.1250', '0.825', '0,469', '1.250,5', '1.250.000', '1250.500', '', 'abc', '12']) {
+      assert.equal(isAmbiguousNumber(s), false, s);
+    }
+    assert.match(ambiguousNumberMessage('2,500', 'en'), /"2,500" can be read two ways\. For 2500, .*: 2500\. For a decimal number, type 2\.5000\./);
+    assert.match(ambiguousNumberMessage('2,500', 'tr'), /iki şekilde okunabilir.*2500.*2,5000/);
+    assert.equal(ambiguousAmongst(['12', '', null, '3,5'], 'en'), '');
+    assert.match(ambiguousAmongst(['12', '15.000'], 'en'), /15000/);
+    // what the message asks for is read as meant
+    assert.equal(parseLocalizedNumber('2500'), 2500);
+    assert.equal(parseLocalizedNumber('2,5000'), 2.5);
+    assert.equal(parseLocalizedNumber('2.5000'), 2.5);
+  });
+
+  test('the questionnaire refuses an ambiguous amount, in a plain and in a compound question', () => {
+    const plain = check('4A-1', '15.000 kWh');
+    assert.equal(plain.ok, false);
+    assert.match(plain.message, /can be read two ways/);
+    assert.equal(check('4A-1', '15000 kWh').ok, true);
+    const refill = check('3D-4', { refill_kg: '2,500', capacity_kg: '8000' });
+    assert.equal(refill.ok, false);
+    assert.equal(refill.field, 'refill_kg');
+    assert.match(refill.message, /2500.*2\.5000/);
+    assert.equal(check('3D-4', { refill_kg: '2,5', capacity_kg: '8' }).ok, true);
+    assert.match(Q.validateCarbonIQAnswer(q('4A-1'), '15.000 kWh', {}, 'tr').message, /iki şekilde okunabilir/);
+  });
+
+  test('a three-decimal amount is sent in a form the server reads as the decimal', () => {
+    assert.equal(Q.normalizeCarbonIQNumbers(q('4A-1'), '2,1250 kWh'), '2.1250 kWh');
+    assert.equal(Q.normalizeCarbonIQNumbers(q('4A-1'), '1.250,5 kWh'), '1250.5 kWh');
+    assert.equal(Q.normalizeCarbonIQNumbers(q('4A-1'), '15000 kWh'), '15000 kWh');
+    assert.deepEqual(Q.normalizeCarbonIQNumbers(q('3D-4'), { refill_kg: '2,1250', capacity_kg: '8' }), { refill_kg: '2.1250', capacity_kg: '8' });
   });
 
   test('office days per week 0–7', () => {

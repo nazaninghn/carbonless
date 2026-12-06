@@ -197,7 +197,7 @@ class ThreeInventoriesSameYearTests(_base.TestCase):
     def test_editing_one_inventory_leaves_the_others_untouched(self):
         before = {n: entry_numbers(EmissionEntry.objects.filter(inventory_id=self.ids[n])) for n in 'AC'}
         r = self.client.patch(f'/api/questionnaire/{self.ids["B"]}/step/',
-                              {'step': '3A-5', 'data': {'answer': {'natural_gas': '7777 m³', 'diesel': '1.000 litre'}}},
+                              {'step': '3A-5', 'data': {'answer': {'natural_gas': '7777 m³', 'diesel': '1000 litre'}}},
                               format='json')
         self.assertEqual(r.status_code, 200, r.content)
         self.assertAlmostEqual(self._summary('B')['total_kg'], _expected_kg(7777, 1000), places=3)

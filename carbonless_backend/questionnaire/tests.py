@@ -371,7 +371,7 @@ class StepEntriesTests(TestCase):
     def test_each_fuel_gets_its_own_factor(self):
         self._factor('natural-gas-m3', 'm3', 2, scope='scope1')
         self._factor('diesel', 'liters', 3, scope='scope1')
-        self._step('3A-5', {'natural_gas': '10 m³', 'diesel': '1.000 litre'})
+        self._step('3A-5', {'natural_gas': '10 m³', 'diesel': '1000 litre'})
         got = {(e.emission_factor.slug, float(e.quantity)) for e in self._entries()}
         self.assertEqual(got, {('natural-gas-m3', 10.0), ('diesel', 1000.0)})
         # Answering again replaces, never duplicates.
@@ -424,7 +424,7 @@ class InventoryCalculationTests(StepEntriesTests):
                             'EQ-3B-10': 'diesel', 'EQ-3B-11': 'diesel', 'EQ-3B-02': 'lpg_cng'})
         self._step('3B-6', {'EQ-3B-05': 'fuel_litres', 'EQ-3B-01': 'annual_km', 'EQ-3B-01#2': 'annual_km',
                             'EQ-3B-10': 'annual_km', 'EQ-3B-11': 'fuel_litres', 'EQ-3B-02': 'fuel_litres'})
-        self._step('3B-7', {'EQ-3B-05': '1.000 litre', 'EQ-3B-01': '10.000 km', 'EQ-3B-01#2': '5000 km',
+        self._step('3B-7', {'EQ-3B-05': '1000 litre', 'EQ-3B-01': '10000 km', 'EQ-3B-01#2': '5000 km',
                             'EQ-3B-10': '80000 km', 'EQ-3B-11': '200 litre', 'EQ-3B-02': '100 litre'})
         got = self._by_step()['3B-7']
         # Trucks by km and electric cars by km are not calculated.

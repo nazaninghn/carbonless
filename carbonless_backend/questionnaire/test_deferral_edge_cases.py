@@ -94,7 +94,7 @@ class StaleAnswersTests(_Base):
 
     def test_an_answer_behind_a_gate_answered_no_does_not_reach_the_calculation_and_returns_with_the_gate(self):
         base = {'3B-5': {'EQ-3B-05': 'diesel'}, '3B-6': {'EQ-3B-05': 'fuel_litres'},
-                '3B-7': {'EQ-3B-05': '1.000 litre'}}
+                '3B-7': {'EQ-3B-05': '1000 litre'}}
         with_yes = activities_for_report({**base, '3B-0': {'answer': 'yes'}}, 2025, factor_exists=lambda s: True)
         with_no = activities_for_report({**base, '3B-0': {'answer': 'no'}}, 2025, factor_exists=lambda s: True)
         again = activities_for_report({**base, '3B-0': {'answer': 'yes'}}, 2025, factor_exists=lambda s: True)

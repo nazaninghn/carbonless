@@ -45,7 +45,7 @@ class RepresentativeInventoryTests(TestCase):
     # (step, slug, quantity in the factor's unit, how the quantity follows from the answer)
     TRACE = [
         ('3A-5', 'natural-gas-m3', D('10000'), 'answer "10000 m³" -> 10,000 m3'),
-        ('3A-5', 'diesel', D('1000'), 'answer "1.000 litre" -> 1,000 L ("." is the Turkish thousands mark)'),
+        ('3A-5', 'diesel', D('1000'), 'answer "1000 litre" -> 1,000 L'),
         ('4A-1', 'turkey-grid-distribution', D('50000'), 'Gebze: 50,000 kWh, distribution grid'),
         ('4A-1', 'turkey-grid-transmission', D('20000'), 'Depo: 20,000 kWh, transmission grid'),
         ('K3C4-2', 'tm-01', D('500'), 'TM-01: 5 t x 100 km = 500 tonne-km'),
@@ -66,7 +66,7 @@ class RepresentativeInventoryTests(TestCase):
             return _base.StepEntriesTests._step(test, step_id, answer)
         step(self, '2A-2', {'1': {'name': 'Gebze', 'country': 'TR', 'grid_connection': 'distribution'},
                             '2': {'name': 'Depo', 'country': 'TR', 'grid_connection': 'transmission'}})
-        step(self, '3A-5', {'natural_gas': '10000 m³', 'diesel': '1.000 litre'})
+        step(self, '3A-5', {'natural_gas': '10000 m³', 'diesel': '1000 litre'})
         step(self, '4A-1', {'1': '50000 kWh', '2': '20000 kWh'})
         step(self, 'K3C4-2', {'items': [{'transport_mode': 'TM-01', 'load_tonne': '5', 'distance_km': '100'}]})
         step(self, 'K3C5-2', {'items': [{'waste_type': 'WT-01', 'quantity_kg': '400', 'disposal_method': 'recycling'},

@@ -176,6 +176,24 @@ def normalise_unit(unit: str) -> str:
 _THOUSANDS_GROUP_RE = re.compile(r'^[1-9]\d{0,2}[.,]\d{3}$')
 
 
+def is_ambiguous_number(raw) -> bool:
+    """True for a typed amount that reads two ways: "2,500" / "15.000" (one separator, exactly three digits
+    after it) is two thousand five hundred to one person and two and a half to another. parse_localized_number
+    reads it as thousands, which is how answers saved before this rule are still calculated; an amount that is
+    being entered is refused instead (owner's decision, audit/stage10 finding 9). Same rule in numbers.js."""
+    return isinstance(raw, str) and bool(_THOUSANDS_GROUP_RE.match(raw.strip().lstrip('+-').replace(' ', '')))
+
+
+def ambiguous_number_message(raw, lang='en') -> str:
+    text = str(raw).strip().lstrip('+-').replace(' ', '')
+    whole, rest = re.split(r'[.,]', text)
+    if lang == 'tr':
+        return (f'"{text}" iki şekilde okunabilir. {whole}{rest} için ayırıcı olmadan yazın: {whole}{rest}. '
+                f'Ondalık bir sayı için şöyle yazın: {whole},{rest}0.')
+    return (f'"{text}" can be read two ways. For {whole}{rest}, type it without a separator: {whole}{rest}. '
+            f'For a decimal number, type {whole}.{rest}0.')
+
+
 def parse_localized_number(raw: str) -> float:
     """Parse a user-typed quantity that may use either '.' or ',' as the
     thousands/decimal separator, without guessing wrong on the extremely

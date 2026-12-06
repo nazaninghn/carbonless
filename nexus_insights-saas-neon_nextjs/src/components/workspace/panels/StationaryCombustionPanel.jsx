@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { CheckCircle2, Loader2, Flame } from 'lucide-react';
 import { saveReportFields } from '@/lib/workspace/api';
 import { getEmissionFactor, EF_SOURCE } from '@/lib/carboniq/emission-factors';
-import { parseLocalizedNumber } from '@/lib/utils/numbers';
+import { parseLocalizedNumber, ambiguousAmongst } from '@/lib/utils/numbers';
 
 const FUEL_OPTIONS = [
   { value: 'natural_gas', label: { tr: 'Doğalgaz', en: 'Natural Gas' } },
@@ -109,6 +109,8 @@ export function StationaryCombustionPanel({ reportId, fieldValues = {}, lang = '
       setSaveError(tr ? 'Önizleme modunda kaydedilemez. Gerçek rapor başlatın.' : 'Cannot save in preview mode. Start a real report.');
       return;
     }
+    const twoReadings = ambiguousAmongst([consumption], lang === 'tr' ? 'tr' : 'en');
+    if (twoReadings) { setSaveError(twoReadings); return; }
     setSaving(true);
     setSaved(false);
     setSaveError('');

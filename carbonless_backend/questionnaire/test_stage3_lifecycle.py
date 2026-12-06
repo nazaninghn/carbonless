@@ -24,7 +24,7 @@ class EditAndDeleteTests(_Inventory):
         return round(sum(float(e.calculated_co2e_kg) for e in rows), 2)
 
     def test_editing_an_answer_recalculates_only_that_answer_and_the_new_value_persists(self):
-        self._step('3A-5', {'natural_gas': '5000 m³', 'diesel': '1.000 litre'})
+        self._step('3A-5', {'natural_gas': '5000 m³', 'diesel': '1000 litre'})
         self.assertEqual(self._kg('3A-5'), 5000 * 2.02 + 1000 * 2.68)                    # 12,780
         self.assertAlmostEqual(self._summary()['total_kg'], TOTAL - 20200 - 2680 + 12780, places=2)
         saved = ReportStep.objects.get(report=self.report, step_id='3A-5').answer
@@ -32,14 +32,14 @@ class EditAndDeleteTests(_Inventory):
         self.assertEqual(self._kg('4A-1'), 32170.0)                                       # electricity untouched
 
     def test_removing_an_answer_removes_exactly_its_entries(self):
-        self._step('3A-5', {'diesel': '1.000 litre'})                                     # natural gas no longer reported
+        self._step('3A-5', {'diesel': '1000 litre'})                                     # natural gas no longer reported
         self.assertEqual({e.emission_factor.slug for e in self._entries() if e.description.split(' ')[2] == '3A-5'},
                          {'diesel'})
         self.assertAlmostEqual(self._summary()['total_kg'], TOTAL - 20200, places=2)
 
     def test_answering_the_same_value_again_changes_nothing_and_keeps_the_approvals(self):
         before = sorted((e.pk, str(e.calculated_co2e_kg), e.status, e.approved_at) for e in self._entries())
-        self._step('3A-5', {'natural_gas': '10000 m³', 'diesel': '1.000 litre'})
+        self._step('3A-5', {'natural_gas': '10000 m³', 'diesel': '1000 litre'})
         self.assertEqual(sorted((e.pk, str(e.calculated_co2e_kg), e.status, e.approved_at) for e in self._entries()), before)
 
     def test_a_facility_rename_moves_no_figure_and_the_breakdown_follows_the_name(self):
