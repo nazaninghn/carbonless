@@ -9,7 +9,7 @@ import { parseLocalizedNumber } from '@/lib/utils/numbers';
 // preview here lands on the same number the backend will compute.
 const GRID_FACTORS = [
   { value: '',        label: { tr: '— Seçin —',        en: '— Select —'        }, factor: null },
-  { value: 'turkey',  label: { tr: 'Türkiye (TEİAŞ)',   en: 'Turkey (TEİAŞ)'   }, factor: 0.4199 },
+  { value: 'turkey',  label: { tr: 'Türkiye (ETKB 2023, dağıtım)', en: 'Türkiye (ETKB 2023, distribution)' }, factor: 0.469 },
   { value: 'eu_avg',  label: { tr: 'AB Ortalaması',     en: 'EU Average'        }, factor: 0.295 },
   { value: 'germany', label: { tr: 'Almanya',           en: 'Germany'           }, factor: 0.364 },
   { value: 'uk',      label: { tr: 'İngiltere',         en: 'UK'                }, factor: 0.207 },
@@ -264,7 +264,7 @@ export function ElectricityPanel({ reportId, fieldValues = {}, lang = 'en', onSa
                
                
                 className={INPUT_CLS}
-                placeholder="0.4199"
+                placeholder="0.469"
                 value={emissionFactor}
                 onChange={e => { setEmissionFactor(e.target.value); setGridPreset('custom'); }}
               />

@@ -87,6 +87,36 @@ Still open: findings 5 and 9–14, and CNG as a fuel of its own (it needs its ow
 | 12 | A fugitive row with no per-gas split that names methane, nitrous oxide or carbon dioxide is printed in that gas's own column of the ISO report, not under HFC. `iso_report_pdf.gas_column_for` | No total changes; the gas columns do |
 | 14 | `CLAUDE.md` states the electricity guard the platform gives: 50,000 kWh on the Turkish grid, distribution, 2023 or later = 23,450 kg | No |
 
+## Fourth set (2026-12-06, finding 10, on the owner's instruction)
+
+The browser's preview table (`src/lib/carboniq/emission-factors.js`) now holds what the backend calculates for one unit in a 2025 inventory of a company in Türkiye on the platform catalogue, read from `resolve_factor_and_amount`, the function the Workspace save uses. No saved amount changes: only what is shown before saving.
+
+| Preview | Was | Now (saved value) |
+|---|---|---|
+| Road freight, per tonne-km | 0.823134 | 0.10163 |
+| Air freight, per tonne-km | 0.602 | 0.89939 |
+| Rail freight, per tonne-km | 0.022 | 0.02779 |
+| Short-haul flight, per km | 0.255 | 0.14253 |
+| Long-haul flight, per km | 0.150 | 0.14253 |
+| Domestic flight, per km | 0.232 | 0.22928 |
+| Rental car, per km | 0.1698 | 0.16725 |
+| Natural gas, m³ / kWh / GJ | 2.02 / 0.18316 / 56.211 | 2.06672 / 0.18296 / 56.1543 |
+| Diesel, litre | 2.68 | 2.655172 |
+| LPG, litre | 1.51468 | 1.55713 |
+| Fuel oil, litre | 3.18 | 3.084414 |
+| Coal, kg | 2.42 | 2.45 |
+
+Electricity (0.469), train (0.035) and sea freight were already equal. The retired grid value 0.4199 was still shown as "the value used in this system" in the electricity panel, the chat estimate and three help texts; they now state 0.469 (ministry form 2023, distribution line; 0.436 on the transmission line), in both languages.
+
+`questionnaire/test_preview_factors.py` compares every preview line that is saved with the backend and fails when they differ.
+
+Limits, stated in the module: the preview is for 2025 on the catalogue. Another inventory year or a factor standard can give another saved amount (a domestic flight is 0.272577 in 2023).
+
+Seen while doing this, not changed:
+
+- The Workspace offers units the save has no factor for: fuel oil, diesel, LPG and coal in GJ, fuel oil and LPG in kg, biomass in any unit, "other". The preview shows an amount; the save calculates nothing and says nothing (a log line only).
+- The upstream transport panel has its own list of eleven modes with their own factors (HGV full 0.062, van 0.246, air short-haul 2.12 …). The save knows four activities: every road mode is calculated at 0.10163, every sea and inland-water mode at 0.01612, rail at 0.02779, air at 0.89939. The panel's total can differ from the saved total by a factor of two or more.
+
 ## Production, corrected
 
 The Render dashboard shows every commit deployed (`3ca8a2b` live). The earlier statement that the deploy had not happened was wrong. What is true: the public factor list of production still states no official factor, although 192 of its 294 rows are in `catalogue_official.json` with a matching unit, and the same request against a fresh database at the same commit states 149. The code looks for active rows of the DEFRA / GHG Protocol standards for those sources; in production it finds none. Whether those rows are missing or inactive in the production database can only be read there (Render shell or deploy log); it is not established.
@@ -109,4 +139,4 @@ Seen while testing, not changed: `seed_factors` reports the two `propane` rows a
 
 Re-check at `3ca8a2b`: DEFRA 1,820 of 1,820, IPCC / GHG Protocol 360 of 360, selection 14,100 of 14,100, as before.
 
-Still open: findings 5, 9, 10, 11, 13; CNG as a fuel of its own.
+Still open: findings 5, 9, 11, 13; CNG as a fuel of its own; the two Workspace points under "Fourth set".

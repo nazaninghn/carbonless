@@ -11,12 +11,18 @@
  * backend's actual seeded factors — so the same answer could show three
  * different totals in three different places.
  *
- * Every value below is pulled from the backend's 'turkey' country variant
- * where one exists (falling back to 'global'), so a preview should land
- * close to what the backend will compute once the entry is actually saved.
- * Where the backend has no row for a unit at all, the factor is derived
- * from a unit it does have (density / calorific-value conversion) — those
- * lines are marked "derived" below; treat them as rough estimates only.
+ * Every value below is what the backend calculates for ONE unit of that
+ * activity in a 2025 inventory of a company in Türkiye on the platform
+ * catalogue (questionnaire/workspace_views.py -> resolve_factor_and_amount):
+ * a catalogue source with an official source takes the official factor of the
+ * inventory year. The saved amount of another inventory year, or of an
+ * inventory on a factor standard (DEFRA / IPCC / GHG Protocol), can differ
+ * from the preview; the saved amount is the one that counts.
+ * `questionnaire/test_preview_factors.py` fails when a "saved:" line below no
+ * longer equals the backend.
+ *
+ * Lines marked "not calculated when saved" are units the backend has no
+ * factor for: the preview is a rough estimate and nothing is saved for them.
  *
  * All unit keys are lowercase; look factors up via getEmissionFactor() (or
  * normalizeUnit() for a raw key) rather than indexing the table directly, so
@@ -26,62 +32,62 @@
 export const EMISSION_FACTORS = {
   // Scope 1 — stationary combustion
   natural_gas: {
-    'm³': 2.02, m3: 2.02,             // backend: natural-gas-m3
-    kwh: 0.18316,                     // backend: natural-gas-kwh
-    gj: 56.211,                       // backend: natural-gas (turkey)
-    mcf: 57.2,                        // derived: 2.02 kg/m³ × 28.3168 m³/MCF — no backend row
+    'm³': 2.06672, m3: 2.06672,       // saved: natural_gas m3 (DEFRA 2025)
+    kwh: 0.18296,                     // saved: natural_gas kwh (DEFRA 2025)
+    gj: 56.1543,                      // saved: natural_gas gj (IPCC 2006 x AR6)
+    mcf: 58.5,                        // not calculated when saved: 2.06672 kg/m³ × 28.3168 m³/MCF
   },
   diesel: {
-    litre: 2.68, liter: 2.68, l: 2.68, // backend: diesel (turkey)
-    kwh: 0.24882,                      // backend: diesel-kwh
-    gj: 74.1,                          // backend: gas-diesel-oil-energy
-    kg: 3.22, ton: 3220, tonne: 3220,  // derived: ÷ 0.832 kg/l density — no backend row
+    litre: 2.655172, liter: 2.655172, l: 2.655172, // saved: diesel litre (IPCC 2006 x AR6)
+    kwh: 0.24882,                      // saved: diesel kwh
+    gj: 74.1,                          // not calculated when saved
+    kg: 3.22, ton: 3220, tonne: 3220,  // not calculated when saved: ÷ 0.832 kg/l density
   },
   lpg: {
-    litre: 1.51468, liter: 1.51468,    // backend: lpg (turkey)
-    kg: 2.97, ton: 2970, tonne: 2970,  // derived: ÷ 0.51 kg/l LPG density — no backend row
+    litre: 1.55713, liter: 1.55713,    // saved: lpg litre (DEFRA 2025)
+    kg: 2.97, ton: 2970, tonne: 2970,  // not calculated when saved: ÷ 0.51 kg/l LPG density
   },
   fuel_oil: {
-    litre: 3.18,                       // backend: fuel-oil (turkey)
-    kg: 3.31, ton: 3310, tonne: 3310,  // derived: ÷ 0.96 kg/l density — no backend row
+    litre: 3.084414,                   // saved: fuel_oil litre (IPCC 2006 x AR6)
+    kg: 3.31, ton: 3310, tonne: 3310,  // not calculated when saved: ÷ 0.96 kg/l density
   },
   coal: {
-    kg: 2.42, ton: 2420, tonne: 2420,  // backend: coal (global)
+    kg: 2.45, ton: 2450, tonne: 2450,  // saved: coal kg, coal tonne
   },
   biomass: {
-    // backend: wood-pellets (DEFRA 2024). Deliberately much lower than fossil
-    // fuels — DEFRA treats combustion CO2 from biomass as biogenic/carbon-neutral
-    // and excludes it, counting only the non-CO2 combustion gases.
+    // not calculated when saved (the backend has no factor for this fuel in the Workspace).
+    // DEFRA wood pellets: combustion CO2 from biomass is biogenic and excluded,
+    // only the non-CO2 combustion gases are counted.
     kg: 0.01553, ton: 15.53, tonne: 15.53,
   },
   // Scope 2 — purchased electricity
-  electricity: { kwh: 0.469, mwh: 469 }, // backend: turkey-grid-distribution (no facility: distribution assumed)
+  electricity: { kwh: 0.469, mwh: 469 }, // saved: electricity kwh, electricity mwh (ministry form 2023, distribution)
 
-  // Scope 3 Cat 5 — business travel
-  flight_domestic:   { pkm: 0.232, km: 0.232 },   // backend: flight-domestic (turkey)
-  flight_short_haul: { pkm: 0.255, km: 0.255 },   // backend: flight-short (global, <500km)
-  flight_long_haul:  { pkm: 0.150, km: 0.150 },   // backend: flight-long (global, >3700km)
-  rail_travel:       { pkm: 0.035, km: 0.035 },   // backend: train (turkey)
-  car_rental:        { km: 0.1698, vkm: 0.1698 }, // backend: road-travel (turkey, business travel)
+  // Scope 3 — business travel
+  flight_domestic:   { pkm: 0.22928, km: 0.22928 },   // saved: flight_domestic km (DEFRA 2025)
+  flight_short_haul: { pkm: 0.14253, km: 0.14253 },   // saved: flight_short_haul km (DEFRA 2025)
+  flight_long_haul:  { pkm: 0.14253, km: 0.14253 },   // saved: flight_long_haul km (DEFRA 2025)
+  rail_travel:       { pkm: 0.035, km: 0.035 },       // saved: train km
+  car_rental:        { km: 0.16725, vkm: 0.16725 },   // saved: car_rental km (DEFRA 2025)
 
-  // Scope 3 Cat 4 — upstream transport
-  road_hgv:     { tkm: 0.823134 },   // backend: truck-freight (turkey)
-  road_lgv:     { tkm: 0.823134 },   // backend has no separate LGV row — same as HGV (turkey)
-  sea_bulk:     { tkm: 0.01611857 }, // backend: sea-freight (turkey)
-  rail_freight: { tkm: 0.022 },      // backend: rail-freight (global — no turkey row)
-  air_freight:  { tkm: 0.602 },      // backend: air-freight (global — no turkey row)
+  // Scope 3 — upstream transport
+  road_hgv:     { tkm: 0.10163 },    // saved: truck_freight tonne-km (DEFRA 2025)
+  road_lgv:     { tkm: 0.10163 },    // saved: truck_freight tonne-km (DEFRA 2025)
+  sea_bulk:     { tkm: 0.01612 },    // saved: sea_freight tonne-km (DEFRA 2025)
+  rail_freight: { tkm: 0.02779 },    // saved: rail_freight tonne-km (DEFRA 2025)
+  air_freight:  { tkm: 0.89939 },    // saved: air_freight tonne-km (DEFRA 2025)
 };
 
 export const EF_SOURCE = {
-  natural_gas: 'DEFRA 2024', diesel: 'IPCC 2006', lpg: 'DEFRA 2024',
+  natural_gas: 'DEFRA 2025', diesel: 'IPCC 2006', lpg: 'DEFRA 2025',
   fuel_oil: 'IPCC 2006', coal: 'IPCC 2006', biomass: 'DEFRA 2024',
-  electricity: 'Turkey ISO 14064-1 verified inventory',
-  flight_domestic: 'Turkish Airlines 2025', flight_short_haul: 'GHG Protocol',
-  flight_long_haul: 'GHG Protocol', rail_travel: 'TCDD',
-  car_rental: 'Turkey ISO 14064-1 verified inventory',
-  road_hgv: 'Turkey ISO 14064-1 verified inventory', road_lgv: 'Turkey ISO 14064-1 verified inventory',
-  sea_bulk: 'Turkey ISO 14064-1 verified inventory',
-  rail_freight: 'GHG Protocol', air_freight: 'GHG Protocol',
+  electricity: 'ETKB 2023',
+  flight_domestic: 'DEFRA 2025', flight_short_haul: 'DEFRA 2025',
+  flight_long_haul: 'DEFRA 2025', rail_travel: 'TCDD',
+  car_rental: 'DEFRA 2025',
+  road_hgv: 'DEFRA 2025', road_lgv: 'DEFRA 2025',
+  sea_bulk: 'DEFRA 2025',
+  rail_freight: 'DEFRA 2025', air_freight: 'DEFRA 2025',
 };
 
 export const EF_ELECTRICITY = EMISSION_FACTORS.electricity.kwh;

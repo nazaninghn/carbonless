@@ -133,10 +133,10 @@ function extractEmissions(text) {
       amount: kwhAmt, unit: 'kWh', ef, emKg: Math.round(kwhAmt * ef),
       fields: [
         { field_id: 'rf.4a.consumption_kwh', label: 'Consumption', value: kwhAmt, unit: 'kWh', confidence: 0.94 },
-        { field_id: 'rf.4a.emission_factor', label: 'Emission Factor', value: 0.4199, unit: 'kgCO₂e/kWh', confidence: 0.99 },
+        { field_id: 'rf.4a.emission_factor', label: 'Emission Factor', value: 0.469, unit: 'kgCO₂e/kWh', confidence: 0.99 },
         { field_id: 'rf.4a.supplier',        label: 'Supplier', value: 'Şebeke (TEDAŞ)', confidence: 0.75 },
       ],
-      _localFields: { 'rf.4a.consumption_kwh': kwhAmt, 'rf.4a.emission_factor': 0.4199, 'rf.4a.supplier': 'Şebeke (TEDAŞ)' },
+      _localFields: { 'rf.4a.consumption_kwh': kwhAmt, 'rf.4a.emission_factor': 0.469, 'rf.4a.supplier': 'Şebeke (TEDAŞ)' },
       confidence: 0.92,
     });
   }
@@ -336,10 +336,10 @@ const CONV_FLOWS = {
         category: '4A', confidence: 0.94, emKg,
         fields: [
           { field_id: 'rf.4a.consumption_kwh',      value: data.kwh, unit: 'kWh',        label: 'Consumption'    },
-          { field_id: 'rf.4a.emission_factor',       value: 0.4199,    unit: 'kgCO₂e/kWh', label: 'Emission factor' },
+          { field_id: 'rf.4a.emission_factor',       value: 0.469,    unit: 'kgCO₂e/kWh', label: 'Emission factor' },
           { field_id: 'rf.4a.total_emission_kgco2e', value: emKg,     unit: 'kgCO₂e',     label: 'Total emission'  },
         ],
-        _localFields: { 'rf.4a.consumption_kwh': data.kwh, 'rf.4a.emission_factor': 0.4199 },
+        _localFields: { 'rf.4a.consumption_kwh': data.kwh, 'rf.4a.emission_factor': 0.469 },
       };
     },
   },
