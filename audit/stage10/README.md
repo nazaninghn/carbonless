@@ -97,6 +97,16 @@ The production database held no row of any standard: DEFRA 0, IPCC 0, GHG Protoc
 
 Public factor list of production afterwards, `?entry_year=2025`: 294 rows, 192 with an official factor (154 DEFRA, 38 GHG Protocol), 102 without an official source and unchanged; natural gas 2.06672 kg per m³ (DEFRA 2025). Without a year the list gives the catalogue values, as designed. The earlier text of the Build Command was not recorded, so what else it left out is not known. Entries saved before this are not recalculated.
 
+### Earlier copies of catalogue rows removed (2026-12-06, on the owner's instruction, in the Render shell)
+
+Rule: an active catalogue row (`standard=''`) whose (source, country, year) the seed does not hold, while the seed holds the same source and country under another year and that row is active. Listed first without changing anything: 54 rows, one with another value than its current copy (`product-gas-use` 2019, 56.211 against 56.1). Then applied in one transaction: 49 deleted; 5 made inactive and non-default because entries point at them (`bus` 1, `diesel` 1, `fuel-oil` 1, `motorin-mobile` 2, `truck-freight` 1 — Türkiye rows of 2024; six entries, kept with their amounts). Active catalogue rows: 294 before, 240 after.
+
+Most of the copies carried year 2024 beside a current row of 2006, 2019 or 2023, so an inventory of 2024 or later on the catalogue was given the copy; the values were equal.
+
+Afterwards the public factor list of production equals the list of a fresh database at `296ca93` in every field but the row id, for `?entry_year=2025` (240 rows, 149 official), `?entry_year=2019` (240, 143) and without a year (240, 0). The same rule finds nothing on a fresh database.
+
+Seen while testing, not changed: `seed_factors` reports the two `propane` rows as changed on every run (the seed value 2.99763233 has more decimals than the column) and clears their per-gas split; `seed_gas_splits`, which follows it in `build.sh`, sets it again.
+
 Re-check at `3ca8a2b`: DEFRA 1,820 of 1,820, IPCC / GHG Protocol 360 of 360, selection 14,100 of 14,100, as before.
 
-Still open: findings 5, 9, 10, 11, 13; CNG as a fuel of its own; the 54 earlier copies of catalogue rows in the production database.
+Still open: findings 5, 9, 10, 11, 13; CNG as a fuel of its own.
