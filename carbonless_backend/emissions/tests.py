@@ -1721,3 +1721,70 @@ class YearQueryParameterTests(TestCase):
         from pathlib import Path
         from django.conf import settings
         self.assertEqual(sorted(p.name for p in Path(settings.BASE_DIR).glob('test*.py')), [])
+
+
+class CalculateEndpointTests(TestCase):
+    """Stage 10, finding 13: POST /api/emissions/calculate/ gives the amount a saved entry would get, whether the
+    source is named by factor_id or by slug + country + category."""
+
+    @classmethod
+    def setUpTestData(cls):
+        import os
+        from django.contrib.auth.models import User
+        from django.core.management import call_command
+        from companies.models import Company, CompanyMembership
+        with open(os.devnull, 'w') as quiet:
+            for command in ('seed_factors', 'seed_defra_factors', 'seed_ipcc_ghg_factors'):
+                call_command(command, verbosity=0, stdout=quiet)
+        cls.user = User.objects.create_user('calc', 'calc@test.com', 'pass12345')
+        cls.company = Company.objects.create(
+            legal_entity_name='Calc Co', tax_number='1234567890', country_of_headquarters='TR',
+            countries_of_operation='TR', main_activity_description='x', number_of_employees='1-10',
+            annual_turnover_range='x', number_of_facilities=1)
+        CompanyMembership.objects.create(company=cls.company, user=cls.user, role='owner')
+        cls.gas = EmissionFactor.objects.get(slug='natural-gas-m3', country='turkey', standard='')
+
+    def setUp(self):
+        from rest_framework.test import APIClient
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+
+    def _calc(self, **data):
+        return self.client.post('/api/emissions/calculate/', {'activity_data': 10000, **data}, format='json')
+
+    def _saved(self, year):
+        res = self.client.post('/api/emissions/entries/', {'emission_factor': self.gas.pk, 'year': year, 'month': 1,
+                                                           'quantity': 10000}, format='json')
+        self.assertEqual(res.status_code, 201, res.content)
+        return round(float(EmissionEntry.objects.get(pk=res.data['id']).calculated_co2e_kg), 4)
+
+    def test_both_ways_give_the_amount_a_saved_entry_gets(self):
+        for year in (2025, 2021):
+            by_id = self._calc(factor_id=self.gas.pk, year=year)
+            by_slug = self._calc(slug='natural-gas-m3', country='turkey', category=self.gas.category, year=year)
+            self.assertEqual(by_id.status_code, 200, by_id.content)
+            self.assertEqual(by_id.data['emissions_kg'], by_slug.data['emissions_kg'])
+            self.assertEqual(by_id.data['emissions_kg'], self._saved(year))
+            self.assertEqual((by_id.data['factor_standard'], by_id.data['factor_year_used']), ('defra', year))
+        # 10,000 m3 in 2025: DEFRA 2025, 2.06672 kg per m3 (the catalogue value 2.02 was returned by factor_id)
+        self.assertEqual(self._calc(factor_id=self.gas.pk, year=2025).data['emissions_kg'], 20667.2)
+
+    def test_without_a_year_it_is_the_current_year(self):
+        from django.utils import timezone
+        res = self._calc(factor_id=self.gas.pk)
+        self.assertEqual(res.data['year'], timezone.now().year)
+        self.assertEqual(res.data['emissions_kg'], self._calc(factor_id=self.gas.pk, year=timezone.now().year).data['emissions_kg'])
+
+    def test_an_inventory_on_a_standard_uses_that_standard(self):
+        from questionnaire.models import CarbonReport, ReportStep
+        report = CarbonReport.objects.create(company=self.company, created_by=self.user, reporting_year=2024)
+        ReportStep.objects.create(report=report, step_id='D1', answer={'ef_database': 'std_ghg'})
+        res = self._calc(factor_id=self.gas.pk, year=2024)
+        self.assertEqual(res.data['factor_standard'], 'ghg')
+        self.assertEqual(res.data['emissions_kg'], self._saved(2024))
+
+    def test_refusals(self):
+        self.assertEqual(self._calc(factor_id=999999).status_code, 404)
+        self.assertEqual(self._calc(slug='natural-gas-m3', country='turkey').status_code, 400)        # no category
+        self.assertEqual(self._calc(factor_id=self.gas.pk, activity_data=-1).status_code, 400)
+        self.assertEqual(self._calc().status_code, 400)

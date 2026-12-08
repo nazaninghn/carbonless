@@ -171,6 +171,14 @@ Tests: `Finding5Tests` in `questionnaire/test_stage10_fixes.py` (4). `carboniq_l
 
 Seen, not changed: `hotel-global-avg` 20.6 and `hotel-luxury` 33.4 name DEFRA 2024 as their reference, but DEFRA publishes hotel nights by country only, with no global average and no luxury row.
 
+## Eighth set (2026-12-08, finding 13, on the owner's instruction)
+
+`POST /api/emissions/calculate/` named a source two ways and calculated it two ways: with `factor_id`, the row as it is (natural gas 10,000 m³ in 2025: 20,200 kg on the catalogue value 2.02); with `slug` + `country` + `category`, the official row (20,667.2 kg on DEFRA 2025). It now resolves both the way saving an entry does (`entry_standard.factor_for_entry`): the factor standard and the edition of the inventory that would hold the entry, and the official row of a catalogue source that has one. A standard that publishes no row for the source is refused with the same bilingual message as a save. Without a year it is the current year. The answer also states `slug`, `year` and `factor_standard`.
+
+No screen calls this endpoint and nothing is saved by it, so no stored amount changes.
+
+Tests: `CalculateEndpointTests` in `emissions/tests.py` (4): both ways equal the amount a saved entry gets, for 2025 and 2021, and on an inventory on the GHG Protocol.
+
 ## Production, corrected
 
 The Render dashboard shows every commit deployed (`3ca8a2b` live). The earlier statement that the deploy had not happened was wrong. What is true: the public factor list of production still states no official factor, although 192 of its 294 rows are in `catalogue_official.json` with a matching unit, and the same request against a fresh database at the same commit states 149. The code looks for active rows of the DEFRA / GHG Protocol standards for those sources; in production it finds none. Whether those rows are missing or inactive in the production database can only be read there (Render shell or deploy log); it is not established.
@@ -193,4 +201,4 @@ Seen while testing, not changed: `seed_factors` reports the two `propane` rows a
 
 Re-check at `3ca8a2b`: DEFRA 1,820 of 1,820, IPCC / GHG Protocol 360 of 360, selection 14,100 of 14,100, as before.
 
-Still open: finding 13; CNG as a fuel of its own; the two Workspace points under "Fourth set"; the two hotel rows under "Seventh set".
+Still open: CNG as a fuel of its own; the two Workspace points under "Fourth set"; the two hotel rows under "Seventh set".

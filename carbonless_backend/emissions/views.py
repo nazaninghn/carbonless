@@ -805,27 +805,44 @@ def calculate_view(request):
         except (TypeError, ValueError):
             return Response({'error': 'year must be a valid integer'}, status=400)
 
-    # Method 1: by factor_id (dashboard form)
+    # The source the caller names: a factor row (factor_id), or the catalogue row of slug + country + category.
     if factor_id:
-        result = calculate_emissions(int(factor_id), activity_data)
-        if 'error' in result:
-            return Response(result, status=404)
-        return Response(result)
-
-    # Method 2: by slug + country + category (production API)
-    if slug:
+        try:
+            chosen = EmissionFactor.objects.get(pk=int(factor_id), is_active=True)
+        except (EmissionFactor.DoesNotExist, TypeError, ValueError):
+            return Response({'error': f'Emission factor {factor_id} not found'}, status=404)
+    elif slug:
         country = request.data.get('country', 'global')
         category = request.data.get('category')
         if not category:
             return Response({'error': 'category required for slug-based lookup'}, status=400)
+        rows = EmissionFactor.objects.filter(slug=slug, country=country, category=category, is_active=True,
+                                             standard='')
+        chosen = rows.filter(is_default=True).order_by('-year').first() or rows.order_by('-year').first()
+        if chosen is None:
+            return Response({'error': f'Factor not found: {slug}/{country}/{category}'}, status=404)
+    else:
+        return Response({'error': 'factor_id or slug+category required'}, status=400)
+    if activity_data < 0:
+        return Response({'error': 'Activity data cannot be negative'}, status=400)
 
-        from .calculator import calculate_by_slug
-        result = calculate_by_slug(slug, country, category, activity_data, year)
-        if 'error' in result:
-            return Response(result, status=404)
-        return Response(result)
-
-    return Response({'error': 'factor_id or slug+category required'}, status=400)
+    # Both ways calculate with the row an entry of this source and year would be saved with: the factor standard
+    # and the edition of the inventory that would hold it, the official row of a catalogue source that has one
+    # (emissions/entry_standard.factor_for_entry, the rule of EmissionEntryViewSet). It used to be the row named
+    # by factor_id as it is, while the slug way took the official row: two amounts for one source (audit/stage10
+    # finding 13). Without a year, the current year: the year a new entry is made for.
+    from .entry_standard import factor_for_entry, split_message
+    calc_year = year if year is not None else timezone.now().year
+    factor, error = factor_for_entry(chosen, get_current_company(request.user), calc_year)
+    if error:
+        return Response({'error': split_message(error, 'en'), 'code': 'factor_standard',
+                         'message_en': split_message(error, 'en'), 'message_tr': split_message(error, 'tr')},
+                        status=400)
+    result = calculate_emissions(factor.pk, activity_data)
+    if 'error' in result:
+        return Response(result, status=404)
+    result.update({'slug': factor.slug, 'year': calc_year, 'factor_standard': factor.standard or 'catalogue'})
+    return Response(result)
 
 
 @api_view(['GET'])
