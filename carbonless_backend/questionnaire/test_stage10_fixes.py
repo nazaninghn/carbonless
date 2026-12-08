@@ -287,3 +287,53 @@ class UncertaintyCountsWhatTheTotalCountsTests(_Case):
         self.assertEqual([r['flagged'] for r in u['rows']], [True])              # sqrt(20² + 80²) is above 60 %
         sync_data_quality_approvals(self.report)
         self.assertFalse(AdvisorApproval.objects.filter(report=self.report).exists())
+
+
+class Finding5Tests(_Case):
+    """Finding 5: catalogue rows whose unit did not fit what they were used for (owner's decisions 2026-12-08)."""
+
+    def _notes(self, step):
+        answers = dict(self.report.steps.values_list('step_id', 'answer'))
+        return [n for n in uncalculated_notes(answers, 2025, self.company) if n['step_id'] == step]
+
+    def test_waste_per_employee_is_a_waste_mass_with_the_landfill_factor(self):
+        # 10 people x 115 kg of waste = 1,150 kg, with the landfill factor (0.52): 598 kg, not 10 x 115 = 1,150 kg CO2e.
+        self._factor('landfill', 'kg', 0.52, country='turkey')
+        self._step('K3C7-1', {'fulltime_count': '6', 'hybrid_count': '3', 'remote_count': '1'})
+        self._step('K3C5-1', 'S3')
+        self.assertEqual(self._by_step()['K3C5-1'], [('landfill', 1150.0, 598.0)])
+        notes = self._notes('K3C5-1')
+        self.assertEqual([n['kind'] for n in notes], ['method'])
+        self.assertIn('10 employees × 115 kg of waste', notes[0]['en'])
+        self.assertIn('10 çalışan', notes[0]['tr'])
+
+    def test_a_leased_building_given_only_by_its_area_is_not_calculated(self):
+        self._step('K3C8-0', 'yes')
+        self._step('K3C8-1', {'items': [
+            {'asset_type': 'KV-01', 'area_m2': '250', 'owner_declaration': False, 'in_scope12': 'not_included'},
+            {'asset_type': 'KV-03', 'area_m2': '900', 'owner_declaration': False, 'in_scope12': 'not_included'}]})
+        self.assertNotIn('K3C8-1', self._by_step())
+        notes = [n for n in self._notes('K3C8-1') if n['kind'] == 'not_calculated']
+        self.assertEqual(len(notes), 2)
+        self.assertIn('Leased office building (250 m²): not calculated — no published factor per m²', notes[0]['en'])
+        self.assertIn('hesaplanmadı', notes[0]['tr'])
+
+    def test_a_building_leased_out_given_only_by_its_area_is_not_calculated(self):
+        self._step('K3C13-0', 'yes')
+        self._step('K3C13-1', {'items': [{'asset_description': 'Depo', 'tenant_data_available': False, 'area_m2': '300'}]})
+        self.assertNotIn('K3C13-1', self._by_step())
+        notes = self._notes('K3C13-1')
+        self.assertEqual(len(notes), 1)
+        self.assertIn('Depo (300 m²): not calculated', notes[0]['en'])
+
+    def test_the_five_rows_are_no_longer_offered(self):
+        from django.core.management import call_command
+        from emissions.models import EmissionFactor
+        call_command('seed_factors', verbosity=0)
+        retired = ['waste-per-employee-default', 'office-space', 'warehouse', 'leased-building-downstream',
+                   'hotel-standard', 'hotel-luxury-5star']
+        self.assertFalse(EmissionFactor.objects.filter(slug__in=retired, is_active=True).exists())
+        self.assertEqual(EmissionFactor.objects.filter(slug__in=retired).count(), 6)   # kept: entries may point at them
+        listed = {r['slug'] for r in self.client.get('/api/emissions/factors/?entry_year=2025').json()}
+        self.assertFalse(listed & set(retired))
+        self.assertIn('hotel-turkey', listed)

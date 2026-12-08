@@ -5021,7 +5021,7 @@ export const CARBONIQ_QUESTIONS = [
       { value: 'S1', label: { tr: 'Bertaraf firması emisyon beyanı var — Seviye 1', en: 'Disposal company emission declaration available — Level 1' } },
       { value: 'S2_type', label: { tr: 'Atık türü ve miktarı biliyorum — Seviye 2', en: 'I know waste type and quantity — Level 2' } },
       { value: 'S2_total', label: { tr: 'Genel toplam miktar biliyorum — Seviye 2 (karma EF)', en: 'I know total quantity only — Level 2 (blended EF)' } },
-      { value: 'S3', label: { tr: 'Hiç bilgim yok — Seviye 3 (çalışan başına tahmin)', en: 'No data — Level 3 (per-employee estimate)' } },
+      { value: 'S3', label: { tr: 'Hiç bilgim yok — Seviye 3 (çalışan başına tahmin: kişi başı yılda 115 kg atık, düzenli depolama faktörüyle)', en: 'No data — Level 3 (per-employee estimate: 115 kg of waste per person a year, with the landfill factor)' } },
     ],
     validate: { requiredMessage: { tr: 'Lütfen bir seçenek belirtin.', en: 'Please select an option.' } },
     // Was a dead end (next: 'K3C6-0') — the helper text promises "we will ask
@@ -5594,8 +5594,8 @@ export const CARBONIQ_QUESTIONS = [
       en: 'What do you lease, how large is it (m²), and does the building owner declare its energy use?',
     },
     helper: {
-      tr: 'Alan (m²) × REEB bina tipi EF = tCO₂e (Seviye 2). Bina sahibinden enerji tüketim belgesi alınabilirse Seviye 1\'e geçilir. Birden fazla kiralık varlığınız varsa (örn. ofis ve depo) her birini "+ Başka Ekle" ile ayrı girin.',
-      en: 'Area (m²) × REEB building type EF = tCO₂e (Level 2). If an energy certificate can be obtained from the building owner, upgrade to Level 1. If you lease more than one asset (e.g. an office and a warehouse), add each with "+ Add Another".',
+      tr: 'Hesap, bina sahibinin beyan ettiği yıllık enerji tüketimiyle (kWh) yapılır. Yalnızca alan (m²) girilirse hesaplanmaz: alan için yayımlanmış bir m² faktörü yoktur ve envanterde "hesaplanmadı" olarak gösterilir. Birden fazla kiralık varlığınız varsa (örn. ofis ve depo) her birini "+ Başka Ekle" ile ayrı girin.',
+      en: 'It is calculated from the annual energy use (kWh) the building owner declares. An area (m²) alone is not calculated: no published factor per m² exists, and the inventory shows it as "not calculated". If you lease more than one asset (e.g. an office and a warehouse), add each with "+ Add Another".',
     },
     placeholder: { tr: 'Tür: Ofis binası | Alan: 350 m² | Beyan: Hayır', en: 'Type: Office building | Area: 350 m² | Declaration: No' },
     fields: [
@@ -5956,8 +5956,8 @@ export const CARBONIQ_QUESTIONS = [
     ],
     systemMessages: {
       selected: {
-        tr: 'Kiracı verisi alınamıyorsa alan (m²) bazlı REEB bina tipi EF tahmini uygulanacak (Seviye 2) — Kategori 8\'deki yaklaşımla aynı.',
-        en: 'If tenant data is unavailable, a floor-area-based REEB building type EF estimate will be applied (Level 2) — same approach as Category 8.',
+        tr: 'Hesap, kiracının yıllık enerji tüketimiyle (kWh) yapılır. Kiracı verisi alınamıyorsa alan (m²) kaydedilir ama hesaplanmaz: alan için yayımlanmış bir m² faktörü yoktur — Kategori 8\'deki yaklaşımla aynı.',
+        en: 'It is calculated from the tenant\'s annual energy use (kWh). If tenant data is unavailable, the area (m²) is recorded but not calculated: no published factor per m² exists — same approach as Category 8.',
       },
     },
     validate: { requiredMessage: { tr: 'Lütfen tüm zorunlu alanları doldurun.', en: 'Please fill in all required fields.' } },

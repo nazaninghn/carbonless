@@ -155,6 +155,22 @@ No emission changes. The uncertainty percentage and interval of an inventory tha
 
 Tests: `UncertaintyCountsWhatTheTotalCountsTests` in `questionnaire/test_stage10_fixes.py` (4).
 
+## Seventh set (2026-12-08, finding 5, on the owner's decisions)
+
+Six catalogue rows had a value that did not fit what it was used for, and no published source to correct it from.
+
+| Row | Was | Now |
+|---|---|---|
+| `waste-per-employee-default` 115 (K3C5-1 "no data") | 115 kg CO2e per employee; the figure is a waste mass, "kg/employee/year" | Employees × 115 kg of waste, with the landfill (commercial and industrial waste) factor of the inventory's standard and year, the row the total-waste question uses. 2025, DEFRA 0.5205327: 59.9 kg CO2e per employee. A method note states the estimate in both languages. Under IPCC / GHG Protocol, which publish no landfill row, it is not calculated, as the total-waste question |
+| `office-space` 0.055, `warehouse` 0.035 (K3C8-1), `leased-building-downstream` 0.06 (K3C13-1), per m² | 1,000 m² of office = 55 kg a year; the reference said "per m²/day" | An area alone is not calculated: no published factor per m². A bilingual note on the row asks for the building's annual energy (kWh); the declared-kWh path, calculated with the official factor of the energy, is unchanged. The question texts no longer promise an area estimate. The Scope 3 entry form no longer offers these three sub-types |
+| `hotel-standard` 0.082, `hotel-luxury-5star` 0.164 per night (entry form) | Beside the DEFRA hotel rows of 10–33 kg | No longer offered. A hotel night uses the DEFRA hotel rows (the questionnaire always used `hotel-turkey`) |
+
+The six rows are kept, inactive and not default, with their values unchanged (`seed_data.RETIRED_CATALOGUE`, applied by `seed_factors` on the next deploy; the frozen catalogue list and its baseline are untouched): entries may point at them. Saved amounts change only when their answers are saved again; unsigned legacy inventories are not recalculated automatically, signed ones never. The public factor list goes from 240 to 234 rows.
+
+Tests: `Finding5Tests` in `questionnaire/test_stage10_fixes.py` (4). `carboniq_labels.json` regenerated from `questions.js`; `carboniq_schema.json` reproduces unchanged.
+
+Seen, not changed: `hotel-global-avg` 20.6 and `hotel-luxury` 33.4 name DEFRA 2024 as their reference, but DEFRA publishes hotel nights by country only, with no global average and no luxury row.
+
 ## Production, corrected
 
 The Render dashboard shows every commit deployed (`3ca8a2b` live). The earlier statement that the deploy had not happened was wrong. What is true: the public factor list of production still states no official factor, although 192 of its 294 rows are in `catalogue_official.json` with a matching unit, and the same request against a fresh database at the same commit states 149. The code looks for active rows of the DEFRA / GHG Protocol standards for those sources; in production it finds none. Whether those rows are missing or inactive in the production database can only be read there (Render shell or deploy log); it is not established.
@@ -177,4 +193,4 @@ Seen while testing, not changed: `seed_factors` reports the two `propane` rows a
 
 Re-check at `3ca8a2b`: DEFRA 1,820 of 1,820, IPCC / GHG Protocol 360 of 360, selection 14,100 of 14,100, as before.
 
-Still open: findings 5, 13; CNG as a fuel of its own; the two Workspace points under "Fourth set".
+Still open: finding 13; CNG as a fuel of its own; the two Workspace points under "Fourth set"; the two hotel rows under "Seventh set".

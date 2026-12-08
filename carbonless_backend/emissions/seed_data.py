@@ -467,3 +467,16 @@ EDITION_FACTORS = [
     *TURKEY_GRID_2021,
     *TURKEY_GRID_2022,
 ]
+
+
+# Catalogue rows that are no longer offered or selected (owner's decisions of 2026-12-08, audit/stage10 finding 5).
+# Their values above stay as they were (the catalogue is frozen, emissions/seed_non_label_baseline.json); the rows
+# are kept, inactive and not default, because entries may point at them. Applied by seed_factors.
+RETIRED_CATALOGUE = {
+    'waste-per-employee-default': 'a waste mass (kg per employee a year), not CO2e: the estimate uses the landfill factor',
+    'office-space': 'no published factor per m2: a leased building is calculated from its declared kWh',
+    'warehouse': 'no published factor per m2: a leased building is calculated from its declared kWh',
+    'leased-building-downstream': 'no published factor per m2: a building leased out is calculated from the tenant kWh',
+    'hotel-standard': 'no published source; a hotel night uses the DEFRA hotel rows',
+    'hotel-luxury-5star': 'no published source; a hotel night uses the DEFRA hotel rows',
+}

@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.core.management.base import BaseCommand
 from emissions.models import EmissionFactor
-from emissions.seed_data import EDITION_FACTORS, EMISSION_FACTORS
+from emissions.seed_data import EDITION_FACTORS, EMISSION_FACTORS, RETIRED_CATALOGUE
 
 
 class Command(BaseCommand):
@@ -28,6 +28,8 @@ class Command(BaseCommand):
             # Add is_active/is_default if not present
             data.setdefault('is_active', True)
             data.setdefault('is_default', True)
+            if data['slug'] in RETIRED_CATALOGUE:
+                data['is_active'] = data['is_default'] = False
 
             # A factor's per-gas breakdown is expressed in kg CO2e per unit and
             # has to add up to the factor itself, so a changed factor value

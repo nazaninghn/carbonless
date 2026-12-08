@@ -932,6 +932,18 @@ def _provider_report(A, step, year, scope_category):
              'label': _bi(lambda lg: f'{provider} ({_fmt(t, lang=lg)} tCO2e)')}]
 
 
+# K3C5-1 "no data" (Level 3): the sector default of the waste a person produces in a year, in kg of WASTE (the
+# figure of the catalogue row EF-K3A-010, "kg/employee/year"). It is a mass, not CO2e: the estimate is calculated
+# as that mass with the landfill (general waste) factor of the inventory's standard and year, the row the total-
+# waste question uses (owner's decision 2026-12-08, audit/stage10 finding 5). It was taken as 115 kg CO2e.
+WASTE_KG_PER_EMPLOYEE = 115
+
+
+def _general_waste_slug(company):
+    from .serializers import is_turkish_company
+    return 'landfill' if company is None or is_turkish_company(company) else 'general-landfill'
+
+
 def _employees(A):
     ans = A.get('K3C7-1')
     if not isinstance(ans, dict):
@@ -1051,8 +1063,8 @@ def leased_review_reasons(row, operational, scope12_energy):
 
 
 def _leased_upstream(A, scope12_sites=None):
-    """K3C8-1: declared energy of the leased asset, else area for office and
-    warehouse (the only types with an area factor)."""
+    """K3C8-1: the declared energy of the leased asset. An area alone is not calculated: no published source
+    gives a factor per m² (owner's decision 2026-12-08, audit/stage10 finding 5); a note asks for the kWh."""
     out = []
     if scope12_sites is None:
         scope12_sites = _scope12_sites(A)
@@ -1070,10 +1082,6 @@ def _leased_upstream(A, scope12_sites=None):
             if a:
                 out.append(a)
             continue
-        slug = {'KV-01': 'office-space', 'KV-03': 'warehouse'}.get(kv)
-        area = _number(row.get('area_m2'))
-        if slug and area:
-            out.append({'slug': slug, 'quantity': area, 'label': kv})
     return out
 
 
@@ -1137,9 +1145,7 @@ def _leased_downstream(A):
             if a:
                 out.append(a)
             continue
-        area = _number(row.get('area_m2'))
-        if area:
-            out.append({'slug': 'leased-building-downstream', 'quantity': area, 'label': label})
+        # An area alone is not calculated (see _leased_upstream); uncalculated_notes asks for the tenant's kWh.
     return out
 
 
@@ -1247,13 +1253,12 @@ def activities_for_report(answers, year, company=None, factor_exists=None):
     if level5 == 'S2_total':
         kg = _number(A.get('K3C5-2b'))
         if kg:
-            from .serializers import is_turkish_company
-            slug = 'landfill' if company is None or is_turkish_company(company) else 'general-landfill'
-            g['K3C5-2b'] = [{'slug': slug, 'quantity': kg, 'label': ''}]
+            g['K3C5-2b'] = [{'slug': _general_waste_slug(company), 'quantity': kg, 'label': ''}]
     elif level5 == 'S3':
         people = _employees(A)
         if people:
-            g['K3C5-1'] = [{'slug': 'waste-per-employee-default', 'quantity': people, 'label': ''}]
+            g['K3C5-1'] = [{'slug': _general_waste_slug(company), 'quantity': people * WASTE_KG_PER_EMPLOYEE,
+                            'label': ''}]
     g['K3C6-2c'] = _provider_report(A, 'K3C6-2c', year, ('scope3', 'business_travel')) if level6 == 'S1' else []
     g['K3C6-2'] = _business_travel(A) if level6 not in ('S1', 'S3') else []
 
@@ -2738,6 +2743,17 @@ def uncalculated_notes(answers, year, company=None, inventory=None):
         if level == 'S3' and not _employees(A):
             note('K3C7-1', 'Çalışan başına atık tahmini: çalışan sayısı (soru K3C7-1) girilmediği için hesaplanmadı.',
                  'Waste per employee: not calculated — the headcount (question K3C7-1) is missing.')
+        elif level == 'S3':
+            people = _employees(A)
+            kg = people * WASTE_KG_PER_EMPLOYEE
+            note('K3C5-1', f'Çalışan başına atık tahmini: {_fmt(people, 0, "tr")} çalışan × kişi başı yılda '
+                           f'{WASTE_KG_PER_EMPLOYEE} kg atık (sektör varsayılanı) = {_fmt(kg, 0, "tr")} kg atık; envanterin '
+                           f'standardı ve yılının düzenli depolama (genel atık) faktörüyle hesaplandı. Gerçek atık '
+                           f'miktarını girerseniz bu tahminin yerini alır.',
+                 f'Waste per employee: {_fmt(people, 0, "en")} employees × {WASTE_KG_PER_EMPLOYEE} kg of waste per '
+                 f'person a year (sector default) = {_fmt(kg, 0, "en")} kg of waste, calculated with the landfill '
+                 f'(general waste) factor of the inventory\'s standard and year. Entering the real amount of waste '
+                 f'replaces this estimate.', kind='method')
 
     if A.get('K3C7-0') in ('survey', 'estimate'):
         note('K3C7-0', 'Çalışan ulaşımı: gerçek iş günü sayısı ve ev ofisi faktörü belirlenene kadar hesaplanmıyor.',
@@ -2803,9 +2819,14 @@ def uncalculated_notes(answers, year, company=None, inventory=None):
             if has_kwh and row.get('declaration_energy') not in ('electricity', 'natural_gas'):
                 note('K3C8-1', f'{kv}: beyan edilen kWh\'nin enerji türü seçilmediği için hesaplanmadı.',
                      f'{kv}: not calculated — the energy type of the declared kWh is missing.')
-            elif not has_kwh and kv not in ('KV-01', 'KV-03'):
-                note('K3C8-1', f'{kv}: bu varlık türü yalnızca beyan edilen enerji (kWh) ile hesaplanır.',
-                     f'{kv}: this asset type is only calculated from declared energy (kWh).')
+            elif not has_kwh:
+                area = _number(row.get('area_m2'))
+                area_tr = f' ({_fmt(area, 0, "tr")} m²)' if area else ''
+                area_en = f' ({_fmt(area, 0, "en")} m²)' if area else ''
+                note('K3C8-1', f'{kv}{area_tr}: hesaplanmadı — alan için yayımlanmış bir m² faktörü yok. Bina '
+                               f'sahibinden yıllık enerji tüketimini (kWh) alıp beyan olarak girin.',
+                     f'{kv}{area_en}: not calculated — no published factor per m² exists for a floor area. Ask the '
+                     f'building owner for the annual energy use (kWh) and enter it as a declaration.')
     if open_('K3C10-1'):
         for row in _rows(A.get('K3C10-1')):
             if not _number(row.get('quantity')):
@@ -2837,6 +2858,13 @@ def uncalculated_notes(answers, year, company=None, inventory=None):
                      f'{name}: no generic product factor for this disposal method.')
     if open_('K3C13-1'):
         for row in _rows(A.get('K3C13-1')):
+            area = _number(row.get('area_m2'))
+            if not _true(row.get('tenant_data_available')) and area:
+                name = str(row.get('asset_description') or '').strip()
+                note('K3C13-1', f'{name} ({_fmt(area, 0, "tr")} m²): hesaplanmadı — alan için yayımlanmış bir m² '
+                                f'faktörü yok. Kiracıdan yıllık enerji tüketimini (kWh) alıp girin.',
+                     f'{name} ({_fmt(area, 0, "en")} m²): not calculated — no published factor per m² exists for a '
+                     f'floor area. Ask the tenant for the annual energy use (kWh) and enter it.')
             if _true(row.get('tenant_data_available')) and _number(row.get('tenant_kwh')) \
                     and row.get('tenant_energy') not in ('electricity', 'natural_gas'):
                 note('K3C13-1', f'{str(row.get("asset_description") or "").strip()}: kWh\'nin enerji türü seçilmediği için hesaplanmadı.',

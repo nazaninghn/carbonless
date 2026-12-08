@@ -107,8 +107,6 @@ ACTIVITY_TO_SLUG = {
     ('employee_commuting_bicycle_commute', 'km'): 'bicycle-commute',
 
     # Upstream Leased (Cat 8)
-    ('upstream_leased_office_space', 'm2'): 'office-space',
-    ('upstream_leased_warehouse', 'm2'): 'warehouse',
     ('upstream_leased_leased_vehicles', 'units'): 'leased-vehicles',
 
     # Downstream Transport (Cat 9)
@@ -132,7 +130,6 @@ ACTIVITY_TO_SLUG = {
     ('end_of_life_product_incineration', 'kg'): 'product-incineration',
 
     # Downstream Leased (Cat 13)
-    ('downstream_leased_leased_building', 'm2'): 'leased-building-downstream',
     ('downstream_leased_leased_equipment', 'units'): 'leased-equipment-downstream',
 
     # Franchises (Cat 14)

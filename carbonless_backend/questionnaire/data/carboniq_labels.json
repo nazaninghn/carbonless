@@ -4369,8 +4369,8 @@
         "en": "I know total quantity only — Level 2 (blended EF)"
       },
       "S3": {
-        "tr": "Hiç bilgim yok — Seviye 3 (çalışan başına tahmin)",
-        "en": "No data — Level 3 (per-employee estimate)"
+        "tr": "Hiç bilgim yok — Seviye 3 (çalışan başına tahmin: kişi başı yılda 115 kg atık, düzenli depolama faktörüyle)",
+        "en": "No data — Level 3 (per-employee estimate: 115 kg of waste per person a year, with the landfill factor)"
       }
     },
     "fields": null

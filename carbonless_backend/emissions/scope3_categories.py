@@ -97,8 +97,7 @@ SCOPE3_CATEGORIES = {
         'name_en': 'Upstream Leased Assets',
         'name_tr': 'Kiralanan Varlıklar (Üst Akış)',
         'subtypes': {
-            'office_space': {'unit': 'm2', 'slug': 'office-space', 'name_en': 'Office Space', 'name_tr': 'Ofis Alanı'},
-            'warehouse': {'unit': 'm2', 'slug': 'warehouse', 'name_en': 'Warehouse', 'name_tr': 'Depo'},
+            # Office space / warehouse by m² were withdrawn (no published factor per m², audit/stage10 finding 5).
             'leased_vehicles': {'unit': 'units', 'slug': 'leased-vehicles', 'name_en': 'Leased Vehicles', 'name_tr': 'Kiralık Araçlar'},
         }
     },
@@ -147,7 +146,7 @@ SCOPE3_CATEGORIES = {
         'name_en': 'Downstream Leased Assets',
         'name_tr': 'Kiralanan Varlıklar (Alt Akış)',
         'subtypes': {
-            'leased_building': {'unit': 'm2', 'slug': 'leased-building-downstream', 'name_en': 'Leased Building', 'name_tr': 'Kiralık Bina'},
+            # Leased building by m² was withdrawn (no published factor per m², audit/stage10 finding 5).
             'leased_equipment': {'unit': 'units', 'slug': 'leased-equipment-downstream', 'name_en': 'Leased Equipment', 'name_tr': 'Kiralık Ekipman'},
         }
     },
