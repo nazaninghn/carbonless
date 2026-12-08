@@ -179,6 +179,10 @@ No screen calls this endpoint and nothing is saved by it, so no stored amount ch
 
 Tests: `CalculateEndpointTests` in `emissions/tests.py` (4): both ways equal the amount a saved entry gets, for 2025 and 2021, and on an inventory on the GHG Protocol.
 
+## Ninth set (2026-12-08, the two hotel rows, on the owner's decision)
+
+`hotel-global-avg` 20.6 and `hotel-luxury` 33.4 kg per night named "DEFRA 2024 – Hotel stay, global average / luxury" as their reference. DEFRA's hotel table, read in the 2024 and 2025 flat files, has 55 rows, all by country (UK, UK London, Turkey, United States, …), with no global average and no luxury row. Both are retired the same way as the rows of finding 5 (`RETIRED_CATALOGUE`: inactive, not default, values unchanged). `hotel-turkey` and `hotel-uk` stay and take DEFRA's row of the inventory year (2025: 32.1 and 10.4). The public factor list goes from 234 to 232 rows. Test: `Finding5Tests.test_the_five_rows_are_no_longer_offered` covers the eight retired rows.
+
 ## Production, corrected
 
 The Render dashboard shows every commit deployed (`3ca8a2b` live). The earlier statement that the deploy had not happened was wrong. What is true: the public factor list of production still states no official factor, although 192 of its 294 rows are in `catalogue_official.json` with a matching unit, and the same request against a fresh database at the same commit states 149. The code looks for active rows of the DEFRA / GHG Protocol standards for those sources; in production it finds none. Whether those rows are missing or inactive in the production database can only be read there (Render shell or deploy log); it is not established.
@@ -201,4 +205,4 @@ Seen while testing, not changed: `seed_factors` reports the two `propane` rows a
 
 Re-check at `3ca8a2b`: DEFRA 1,820 of 1,820, IPCC / GHG Protocol 360 of 360, selection 14,100 of 14,100, as before.
 
-Still open: CNG as a fuel of its own; the two Workspace points under "Fourth set"; the two hotel rows under "Seventh set".
+Still open: CNG as a fuel of its own; the two Workspace points under "Fourth set".

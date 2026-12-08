@@ -331,9 +331,9 @@ class Finding5Tests(_Case):
         from emissions.models import EmissionFactor
         call_command('seed_factors', verbosity=0)
         retired = ['waste-per-employee-default', 'office-space', 'warehouse', 'leased-building-downstream',
-                   'hotel-standard', 'hotel-luxury-5star']
+                   'hotel-standard', 'hotel-luxury-5star', 'hotel-global-avg', 'hotel-luxury']
         self.assertFalse(EmissionFactor.objects.filter(slug__in=retired, is_active=True).exists())
-        self.assertEqual(EmissionFactor.objects.filter(slug__in=retired).count(), 6)   # kept: entries may point at them
+        self.assertEqual(EmissionFactor.objects.filter(slug__in=retired).count(), 8)   # kept: entries may point at them
         listed = {r['slug'] for r in self.client.get('/api/emissions/factors/?entry_year=2025').json()}
         self.assertFalse(listed & set(retired))
-        self.assertIn('hotel-turkey', listed)
+        self.assertTrue({'hotel-turkey', 'hotel-uk'} <= listed)          # the DEFRA hotel rows stay

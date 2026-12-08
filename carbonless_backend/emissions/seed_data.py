@@ -479,4 +479,8 @@ RETIRED_CATALOGUE = {
     'leased-building-downstream': 'no published factor per m2: a building leased out is calculated from the tenant kWh',
     'hotel-standard': 'no published source; a hotel night uses the DEFRA hotel rows',
     'hotel-luxury-5star': 'no published source; a hotel night uses the DEFRA hotel rows',
+    # 2026-12-08, owner's decision: both name "DEFRA 2024" as their reference, but DEFRA publishes hotel nights by
+    # country only (55 rows in the 2024 and 2025 flat files), with no global average and no luxury row.
+    'hotel-global-avg': 'no DEFRA row: DEFRA publishes hotel nights by country only',
+    'hotel-luxury': 'no DEFRA row: DEFRA publishes hotel nights by country only',
 }
