@@ -1838,13 +1838,12 @@ export const CARBONIQ_QUESTIONS = [
       { value: 'EQ-3A-05', label: { tr: 'EQ-3A-05 — Kojenerasyon (CHP) sistemi', en: 'EQ-3A-05 — Cogeneration (CHP) system' }, defaultFuels: ['Doğalgaz'] },
       { value: 'EQ-3A-06', label: { tr: 'EQ-3A-06 — Isı pompası (fosil destekli hibrit)', en: 'EQ-3A-06 — Heat pump (fossil-hybrid)' }, defaultFuels: ['Doğalgaz'] },
       // One generator type: the fuel is asked for each equipment at 3A-4, so
-      // "diesel", "natural gas" and "portable" generators were the same
-      // choice (owner's request, 2026-12-17). EQ-3A-08 and EQ-3A-09 are
-      // retired, not deleted: an inventory that chose one keeps it (see
-      // selectableOptions).
+      // "diesel" and "natural gas" generators were the same choice twice
+      // (owner's request, 2026-12-17). EQ-3A-08 is retired, not deleted: an
+      // inventory that chose it keeps it (see selectableOptions).
       { value: 'EQ-3A-07', label: { tr: 'EQ-3A-07 — Jeneratör', en: 'EQ-3A-07 — Generator' }, defaultFuels: ['Motorin', 'Doğalgaz'] },
       { value: 'EQ-3A-08', label: { tr: 'EQ-3A-08 — Doğalgaz jeneratörü', en: 'EQ-3A-08 — Natural gas generator' }, defaultFuels: ['Doğalgaz'], retired: true },
-      { value: 'EQ-3A-09', label: { tr: 'EQ-3A-09 — Seyyar jeneratör', en: 'EQ-3A-09 — Portable generator' }, defaultFuels: ['Motorin', 'Benzin'], retired: true },
+      { value: 'EQ-3A-09', label: { tr: 'EQ-3A-09 — Seyyar jeneratör', en: 'EQ-3A-09 — Portable generator' }, defaultFuels: ['Motorin', 'Benzin'] },
       { value: 'EQ-3A-10', label: { tr: 'EQ-3A-10 — Endüstriyel fırın (genel)', en: 'EQ-3A-10 — Industrial furnace (general)' }, defaultFuels: ['Doğalgaz', 'Fuel oil'] },
       { value: 'EQ-3A-11', label: { tr: 'EQ-3A-11 — Tünel / döner fırın', en: 'EQ-3A-11 — Tunnel / rotary kiln' }, defaultFuels: ['Doğalgaz', 'Kömür'] },
       { value: 'EQ-3A-12', label: { tr: 'EQ-3A-12 — Kurutma fırını / spray dryer', en: 'EQ-3A-12 — Drying oven / spray dryer' }, defaultFuels: ['Doğalgaz'] },
