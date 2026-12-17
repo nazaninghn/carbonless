@@ -1837,8 +1837,12 @@ export const CARBONIQ_QUESTIONS = [
       { value: 'EQ-3A-04', label: { tr: 'EQ-3A-04 — Kombi / duvar tipi kazan', en: 'EQ-3A-04 — Combi / wall-mounted boiler' }, defaultFuels: ['Doğalgaz', 'LPG'] },
       { value: 'EQ-3A-05', label: { tr: 'EQ-3A-05 — Kojenerasyon (CHP) sistemi', en: 'EQ-3A-05 — Cogeneration (CHP) system' }, defaultFuels: ['Doğalgaz'] },
       { value: 'EQ-3A-06', label: { tr: 'EQ-3A-06 — Isı pompası (fosil destekli hibrit)', en: 'EQ-3A-06 — Heat pump (fossil-hybrid)' }, defaultFuels: ['Doğalgaz'] },
-      { value: 'EQ-3A-07', label: { tr: 'EQ-3A-07 — Dizel jeneratör', en: 'EQ-3A-07 — Diesel generator' }, defaultFuels: ['Motorin'] },
-      { value: 'EQ-3A-08', label: { tr: 'EQ-3A-08 — Doğalgaz jeneratörü', en: 'EQ-3A-08 — Natural gas generator' }, defaultFuels: ['Doğalgaz'] },
+      // One generator type: the fuel is asked for each equipment at 3A-4, so
+      // "diesel" and "natural gas" generators were the same choice twice
+      // (owner's request, 2026-12-17). EQ-3A-08 is retired, not deleted: an
+      // inventory that chose it keeps it (see selectableOptions).
+      { value: 'EQ-3A-07', label: { tr: 'EQ-3A-07 — Jeneratör', en: 'EQ-3A-07 — Generator' }, defaultFuels: ['Motorin', 'Doğalgaz'] },
+      { value: 'EQ-3A-08', label: { tr: 'EQ-3A-08 — Doğalgaz jeneratörü', en: 'EQ-3A-08 — Natural gas generator' }, defaultFuels: ['Doğalgaz'], retired: true },
       { value: 'EQ-3A-09', label: { tr: 'EQ-3A-09 — Seyyar jeneratör', en: 'EQ-3A-09 — Portable generator' }, defaultFuels: ['Motorin', 'Benzin'] },
       { value: 'EQ-3A-10', label: { tr: 'EQ-3A-10 — Endüstriyel fırın (genel)', en: 'EQ-3A-10 — Industrial furnace (general)' }, defaultFuels: ['Doğalgaz', 'Fuel oil'] },
       { value: 'EQ-3A-11', label: { tr: 'EQ-3A-11 — Tünel / döner fırın', en: 'EQ-3A-11 — Tunnel / rotary kiln' }, defaultFuels: ['Doğalgaz', 'Kömür'] },
@@ -7236,6 +7240,15 @@ export function suggestedOptionValues(question, loopItem) {
   if (question?.id !== '3A-4' || !loopItem) return [];
   const equipment = getQuestionById('3A-1')?.options?.find(o => o.value === baseLoopItem(loopItem));
   return (equipment?.defaultFuels || []).map(n => DEFAULT_FUEL_VALUE[n]).filter(Boolean);
+}
+
+// The options a picker offers. An option marked `retired` is no longer
+// offered, but it stays a valid answer: an inventory that already chose it
+// still shows it selected (and can keep or remove it), its label still
+// resolves, and the server still accepts it.
+export function selectableOptions(options, selected) {
+  const chosen = new Set(Array.isArray(selected) ? selected : (selected == null ? [] : [selected]));
+  return (options || []).filter(o => !o.retired || chosen.has(o.value));
 }
 
 export function getQuestionById(id) {
