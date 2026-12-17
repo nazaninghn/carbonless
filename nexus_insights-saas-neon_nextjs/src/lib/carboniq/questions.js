@@ -2365,8 +2365,8 @@ export const CARBONIQ_QUESTIONS = [
       en: 'Search vehicle type or name...',
     },
     helper: {
-      tr: 'Her araç tipi için DEFRA metodolojisine göre farklı emisyon faktörü uygulanacak. Aynı tipte birden fazla aracınız varsa adedi sonraki adımda gireceksiniz.',
-      en: 'A different emission factor will be applied per DEFRA methodology for each vehicle type. If you have multiple vehicles of the same type, you will enter the count in the next step.',
+      tr: 'Araç emisyonu, tükettiği yakıtın türü ve miktarına göre hesaplanır (litre × envanterde seçilen standardın o yıla ait yakıt faktörü); karayolu araçları ve iş makineleri ayrı yakıt faktörü kullanır, aracın büyüklüğü sonucu değiştirmez. Aynı tipte birden fazla aracınız varsa adedi sonraki adımda gireceksiniz.',
+      en: 'Vehicle emissions are calculated from the type and amount of fuel used (litres × the fuel factor of the standard chosen for this inventory, for its year); road vehicles and off-road machines use separate fuel factors, and vehicle size does not change the result. If you have multiple vehicles of the same type, you will enter the count in the next step.',
     },
     options: [
       { value: 'EQ-3B-01', label: { tr: 'EQ-3B-01 — Binek araç', en: 'EQ-3B-01 — Passenger car' } },
@@ -2470,8 +2470,8 @@ export const CARBONIQ_QUESTIONS = [
       en: '[Vehicle type] — How many units, at which site, and what size/tonnage band?',
     },
     helper: {
-      tr: 'Büyüklük/tonaj DEFRA emisyon faktörü tablosunda doğru sütunu seçmek için gerekli. Binek araçlar için motor hacmi, ticari araçlar için GVW (brüt araç ağırlığı) kullanılır. Bu tipteki araçların yakıtı, model yılı veya kullanımı farklıysa (örn. 2 dizel, 1 elektrikli) kaç farklı grup olduğunu yazın — sonraki sorular her grup için ayrı sorulur.',
-      en: 'Size/tonnage is needed to select the correct column in the DEFRA emission factor table. Engine displacement for passenger cars, GVW (Gross Vehicle Weight) for commercial vehicles. If vehicles of this type differ in fuel, model year or use (e.g. 2 diesel, 1 electric), enter how many groups there are — the next questions are asked once per group.',
+      tr: 'Büyüklük/tonaj araç filonuzu kayıt altına almak içindir; emisyon, sonraki sorularda gireceğiniz yakıt miktarından (litre) hesaplanır ve tonaj sonucu değiştirmez. Kilometre ile hesaplama yalnızca binek araçlarda yapılır. Binek araçlar için motor hacmi, ticari araçlar için GVW (brüt araç ağırlığı) kullanılır. Bu tipteki araçların yakıtı, model yılı veya kullanımı farklıysa (örn. 2 dizel, 1 elektrikli) kaç farklı grup olduğunu yazın — sonraki sorular her grup için ayrı sorulur.',
+      en: 'Size/tonnage records your fleet; emissions are calculated from the fuel amount (litres) you enter in the next questions, and the tonnage does not change the result. Calculation by kilometres is done for passenger cars only. Engine displacement for passenger cars, GVW (Gross Vehicle Weight) for commercial vehicles. If vehicles of this type differ in fuel, model year or use (e.g. 2 diesel, 1 electric), enter how many groups there are — the next questions are asked once per group.',
     },
     fields: [
       {
