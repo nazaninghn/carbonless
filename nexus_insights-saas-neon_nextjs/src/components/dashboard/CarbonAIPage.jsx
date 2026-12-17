@@ -68,6 +68,7 @@ import {
   baseLoopItem,
   loopItemGroup,
   suggestedOptionValues,
+  selectableOptions,
   duplicateItemIndex,
   EF_SOURCE_STEP,
   efUnitMismatch,
@@ -2124,9 +2125,10 @@ function AnswerInput({ question, value, onChange, onSubmit, lang, disabled, curr
     // 3A-4: the fuels the equipment catalog lists for this item come first.
     // They are not marked "(suggested)" (owner's request, 2026-12-17).
     const suggested = suggestedOptionValues(question, currentLoopItem);
+    const offered = selectableOptions(options, vals);
     const orderedOptions = [
-      ...(options || []).filter(o => suggested.includes(o.value)),
-      ...(options || []).filter(o => !suggested.includes(o.value)),
+      ...offered.filter(o => suggested.includes(o.value)),
+      ...offered.filter(o => !suggested.includes(o.value)),
     ];
     const toggle = (v) => {
       if (exclusiveValues.has(v)) {

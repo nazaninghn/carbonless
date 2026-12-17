@@ -21,6 +21,7 @@ import {
   getQuestionWarning,
   CARBONIQ_STAGES,
   MAX_QUESTION_NUMBER,
+  selectableOptions,
 } from '@/lib/carboniq/questions';
 // Emission factors shared with ai-brain.js and the dashboard preview — see
 // emission-factors.js for why this used to be three separate, drifting tables.
@@ -1535,7 +1536,7 @@ export function ChatWorkspace({
             {currentQuestion.type === 'multi_select' && currentQuestion.options && (
               <div className="flex flex-col gap-1.5">
                 <div className="flex flex-col gap-1 max-h-48 overflow-y-auto pr-0.5">
-                  {currentQuestion.options.map(opt => {
+                  {selectableOptions(currentQuestion.options, selectedOpts).map(opt => {
                     const isSelected = selectedOpts.includes(opt.value);
                     return (
                       <button key={opt.value}
