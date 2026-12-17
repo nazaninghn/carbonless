@@ -2050,8 +2050,8 @@ export const CARBONIQ_QUESTIONS = [
       en: '[Equipment name] — What fuel types does this equipment use?',
     },
     helper: {
-      tr: 'Ekipman kataloğunun bu ekipman için listelediği yakıtlar başta ve "(önerilen)" olarak gösterilir. Birden fazla yakıt kullanıyorsa hepsini seçin — her biri için ayrı tüketim girişi yapacaksınız.',
-      en: 'The fuels the equipment catalog lists for this equipment are shown first, marked "(suggested)". If using multiple fuels, select all — you will enter separate consumption for each.',
+      tr: 'Bu ekipmanın kullandığı yakıtların tümünü seçin — her biri için ayrı tüketim girişi yapacaksınız.',
+      en: 'Select every fuel this equipment uses — you will enter separate consumption for each.',
     },
     options: [
       { value: 'natural_gas', label: { tr: 'Doğalgaz', en: 'Natural gas' } },

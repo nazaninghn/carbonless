@@ -2122,6 +2122,7 @@ function AnswerInput({ question, value, onChange, onSubmit, lang, disabled, curr
     // selecting any other option removes the exclusive one automatically.
     const exclusiveValues = new Set((options || []).filter(o => o.exclusive || o.value === 'none').map(o => o.value));
     // 3A-4: the fuels the equipment catalog lists for this item come first.
+    // They are not marked "(suggested)" (owner's request, 2026-12-17).
     const suggested = suggestedOptionValues(question, currentLoopItem);
     const orderedOptions = [
       ...(options || []).filter(o => suggested.includes(o.value)),
@@ -2144,8 +2145,7 @@ function AnswerInput({ question, value, onChange, onSubmit, lang, disabled, curr
           {orderedOptions.map(opt => (
             <Chip
               key={opt.value}
-              label={stripOptionCode(opt.label?.[lang] || opt.label?.en || opt.value)
-                + (suggested.includes(opt.value) ? (tr ? ' (önerilen)' : ' (suggested)') : '')}
+              label={stripOptionCode(opt.label?.[lang] || opt.label?.en || opt.value)}
               selected={vals.includes(opt.value)}
               onClick={() => toggle(opt.value)}
               // Every other answer type forwards `disabled`; this one dropped it,
