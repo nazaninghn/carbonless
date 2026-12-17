@@ -223,16 +223,19 @@ try {
     assert.match(loco.label.en, /recorded, not calculated yet/);
     assert.ok(q('K3C7-0').notCalculated?.en);
   });
-  test('question 39 offers one generator; the retired natural gas generator stays valid', () => {
+  test('question 39 offers one generator; the retired natural gas and portable generators stay valid', () => {
     const opts = q('3A-1').options;
     const offered = Q.selectableOptions(opts, []).map(o => o.value);
     assert.ok(offered.includes('EQ-3A-07'));
     assert.ok(!offered.includes('EQ-3A-08'));
+    assert.ok(!offered.includes('EQ-3A-09'));
     assert.equal(opts.find(o => o.value === 'EQ-3A-07').label.en, 'EQ-3A-07 — Generator');
     assert.equal(opts.find(o => o.value === 'EQ-3A-07').label.tr, 'EQ-3A-07 — Jeneratör');
     // An inventory that chose it before still sees it, and the answer validates.
     assert.ok(Q.selectableOptions(opts, ['EQ-3A-08']).some(o => o.value === 'EQ-3A-08'));
     assert.equal(check('3A-1', ['EQ-3A-08']).ok, true);
+    assert.ok(Q.selectableOptions(opts, ['EQ-3A-09']).some(o => o.value === 'EQ-3A-09'));
+    assert.equal(check('3A-1', ['EQ-3A-09']).ok, true);
   });
   // The server validates with a JSON extract of questions.js; a rule added
   // here but not extracted is enforced in the browser only (ef_market was
