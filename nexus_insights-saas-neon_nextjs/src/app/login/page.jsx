@@ -282,7 +282,7 @@ function LoginContent() {
         {/* Top row: logo */}
         <div className="flex items-center">
           <NextLink href="/" className="flex min-h-11 items-center gap-2.5">
-            <Image src="/carbonless.png" alt="Carbonless" width={36} height={36} className="h-9 w-9" />
+            <Image src="/carbonless.webp" alt="Carbonless" width={36} height={36} className="h-9 w-9" />
             <span className="text-[17px] font-extrabold text-[#072C0E] tracking-tight">Carbonless</span>
           </NextLink>
         </div>

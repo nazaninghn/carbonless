@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import { useState, useEffect } from 'react';
-import NextLink from 'next/link';
+import NextLink from '@/components/LocalLink';
 
 export default function NotFound() {
   // not-found.jsx renders outside LanguageProvider (like error.jsx),

@@ -7536,7 +7536,7 @@ export function InventoryAssistant({ open, onClose, prefill, language = 'en', su
           onPointerCancel={floating ? onDragEnd : undefined}
         >
           <div className="flex min-w-0 items-center gap-2">
-            <Image src={floating ? '/carbonless.png' : '/chatbot.png'} alt="" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" />
+            <Image src={floating ? '/carbonless.webp' : '/chatbot.png'} alt="" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" />
             <div className="min-w-0">
               <p className="truncate text-[13px] font-bold text-[#175022]">{tr ? 'Carbonless AI Asistan' : 'Carbonless AI Assistant'}</p>
               <p className="truncate text-[10px] text-[#2ABD41]">

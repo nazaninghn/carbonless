@@ -23,7 +23,7 @@ export default function ModeSelectionModal({ language, onComplete }) {
     >
       {/* Logo */}
       <div className="absolute top-5 left-6 flex items-center gap-2">
-        <Image src="/carbonless.png" alt="Carbonless" width={32} height={32} className="h-8 w-auto" />
+        <Image src="/carbonless.webp" alt="Carbonless" width={32} height={32} className="h-8 w-auto" />
         <span className="text-[15px] font-bold text-[#072C0E]">Carbonless</span>
       </div>
 

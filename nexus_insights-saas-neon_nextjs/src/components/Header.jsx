@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link, { useLocalHref } from '@/components/LocalLink';
 import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
@@ -30,6 +30,7 @@ const NAV_ITEMS = [
    keeps the compact, content-hugging pill. */
 export default function Header({ wide = false }) {
   const { language: lang, changeLanguage } = useLanguage();
+  const localHref = useLocalHref();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -58,7 +59,7 @@ export default function Header({ wide = false }) {
       <nav ref={menuRef} data-scrolled={scrolled ? 'true' : 'false'} className={`pointer-events-auto relative flex h-14 items-center gap-0.5 rounded-full border border-[#DEFAE1] bg-white/95 px-2 min-[320px]:max-[350px]:px-1 sm:px-3 shadow-[0_8px_30px_rgba(7,44,14,0.10)] backdrop-blur-md transition-[box-shadow,border-color,background-color] duration-300 motion-reduce:transition-none data-[scrolled=true]:border-[#B2F2BB] data-[scrolled=true]:bg-white/90 data-[scrolled=true]:shadow-[0_10px_34px_rgba(7,44,14,0.16)] ${wide ? 'w-full max-w-5xl justify-between' : 'max-w-full'}`}>
         {/* Logo */}
         <Link href="/" className="group flex min-h-11 shrink-0 items-center gap-2 min-[320px]:max-[350px]:gap-1.5 rounded-full px-2 max-[390px]:px-1 sm:px-3 py-1.5 transition-colors hover:bg-[#F1FCF2]">
-          <Image src="/carbonless.png" alt="Carbonless" width={32} height={32} className="h-7 w-7 min-[320px]:max-[350px]:h-6 min-[320px]:max-[350px]:w-6 sm:h-8 sm:w-8 object-contain transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
+          <Image src="/carbonless.webp" alt="Carbonless" width={32} height={32} className="h-7 w-7 min-[320px]:max-[350px]:h-6 min-[320px]:max-[350px]:w-6 sm:h-8 sm:w-8 object-contain transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
           <span className="max-[340px]:hidden text-[15px] min-[320px]:max-[350px]:text-[14px] sm:text-[16px] font-bold tracking-tight text-[#072C0E]">Carbonless</span>
         </Link>
 
@@ -66,7 +67,7 @@ export default function Header({ wide = false }) {
           {/* Hamburger — the curated desktop nav is short enough to show from md up */}
           <button
             onClick={() => setMenuOpen(v => !v)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? (lang === 'tr' ? 'Menüyü kapat' : 'Close menu') : (lang === 'tr' ? 'Menüyü aç' : 'Open menu')}
             aria-expanded={menuOpen}
             className="md:hidden btn-icon min-h-11 min-w-11 shrink-0 rounded-full"
           >
@@ -82,7 +83,7 @@ export default function Header({ wide = false }) {
             {NAV_ITEMS.filter(item => item.desktop).map(item => (
               <a
                 key={item.key}
-                href={item.href}
+                href={localHref(item.href)}
                 className="whitespace-nowrap rounded-full px-3 py-2 max-lg:py-3 text-[13px] font-medium text-[#072C0E]/70 transition-all duration-200 hover:bg-[#F1FCF2] hover:text-[#072C0E]"
               >
                 {lang === 'tr' ? item.tr : item.en}
@@ -118,7 +119,7 @@ export default function Header({ wide = false }) {
         {menuOpen && (
           <div className="md:hidden absolute left-0 right-0 top-full mt-2 max-h-[calc(100svh-6rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[#DEFAE1] bg-white shadow-[0_16px_40px_rgba(7,44,14,0.14)]">
             {NAV_ITEMS.map(item => (
-              <a key={item.key} href={item.href} onClick={() => setMenuOpen(false)}
+              <a key={item.key} href={localHref(item.href)} onClick={() => setMenuOpen(false)}
                 className="block px-5 py-3 text-[14px] font-medium text-[#072C0E]/70 transition-colors hover:bg-[#F1FCF2] hover:text-[#072C0E] focus-visible:-outline-offset-2 focus-visible:rounded-2xl">
                 {lang === 'tr' ? item.tr : item.en}
               </a>

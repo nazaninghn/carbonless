@@ -154,7 +154,7 @@ function VerifyContent() {
         {/* Logo */}
         <div className="flex justify-center mb-8">
           <Link href="/" className="flex min-h-11 items-center gap-2">
-            <Image src="/carbonless.png" alt="Carbonless" width={40} height={40} className="h-10 w-10" />
+            <Image src="/carbonless.webp" alt="Carbonless" width={40} height={40} className="h-10 w-10" />
             <span className="text-[18px] font-bold text-[#072C0E]">Carbonless</span>
           </Link>
         </div>

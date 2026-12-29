@@ -59,7 +59,7 @@ for (const path of PAGES) {
         expect(f.cardBg).toBe('rgb(255, 255, 255)'); expect(f.cardImg).toBe('none');
         expect(f.blurs).toBe(0);
         expect(f.tinted).toBe(0);
-        expect(f.imgs).toEqual(['carbonless.png']);                                             // only the logo: no leaf watermark
+        expect(f.imgs).toEqual(['carbonless.webp']);                                             // only the logo: no leaf watermark
         // readable: every text colour is at least 4.5:1 on white
         for (const [t, css, rgb] of f.colors) expect(contrast(rgb), `${t} ${css}`).toBeGreaterThanOrEqual(4.5);
         // content and links as before

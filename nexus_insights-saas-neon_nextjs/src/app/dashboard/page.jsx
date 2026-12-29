@@ -562,7 +562,7 @@ export default function DashboardPage() {
               (flex-1) really grows into its 68px; it is back as soon as the user returns to My Inventories. */}
           <div data-testid="ai-mode-header" className={`${inQuestionnaire ? 'hidden' : 'flex'} h-[68px] shrink-0 items-center justify-between gap-2 border-b border-white/70 bg-white/75 px-3 shadow-[0_1px_0_rgba(7,44,14,0.04)] backdrop-blur-xl sm:px-6`}>
             <div className="flex min-w-0 items-center gap-2.5">
-              <Image src="/carbonless.png" alt="Carbonless" width={36} height={36} className="h-9 w-9 object-contain" />
+              <Image src="/carbonless.webp" alt="Carbonless" width={36} height={36} className="h-9 w-9 object-contain" />
               <span className="hidden text-[15px] font-bold text-[#175022] sm:inline">Carbonless AI</span>
             </div>
             <div className="flex items-center gap-0.5 rounded-full border border-white/80 bg-smoke/80 p-1">

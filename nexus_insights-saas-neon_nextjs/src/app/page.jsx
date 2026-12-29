@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/LocalLink';
 import { Globe2, Leaf, Brain, Sparkles, BarChart3, Zap, TreePine, Factory, CloudSun, Wind, Flame, Droplets, Truck } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import Header from '@/components/Header';
@@ -107,6 +107,7 @@ export default function Home() {
               <Link href="/about"
                 className="lp-cta btn btn-lg btn-primary-dark">
                 {lang === 'tr' ? 'Daha Fazla' : 'Learn More'}
+                <span className="sr-only">{lang === 'tr' ? ': Carbonless hakkında' : ' about Carbonless'}</span>
               </Link>
             </div>
 
@@ -134,7 +135,7 @@ export default function Home() {
                     {/* Fixed-size container ensures all images display at same dimensions */}
                     <div className="relative shrink-0 w-[154px] h-[280px] sm:w-[192px] sm:h-[385px] overflow-hidden rounded-[2rem] drop-shadow-2xl animate-float rotate-[6deg]">
                       <PhoneSlideshow
-                        images={['/about-phone.png', '/about-phone2.png', '/about-phone3.png', '/about-phone4.png']}
+                        images={['/about-phone.webp', '/about-phone2.webp', '/about-phone3.webp', '/about-phone4.webp']}
                         label={lang === 'tr' ? 'Karbon ayak izi — telefonda' : 'Carbon footprint on a phone'}
                         dotLabel={(n, total) => (lang === 'tr' ? `${n}. görseli göster (${total} görselden)` : `Show image ${n} of ${total}`)}
                         className="h-full w-full"
@@ -174,16 +175,17 @@ export default function Home() {
               <Link href="/ai"
                 className="lp-cta btn btn-lg btn-primary-dark">
                 {lang === 'tr' ? 'Daha Fazla' : 'Learn More'}
+                <span className="sr-only">{lang === 'tr' ? ': Carbonless AI' : ' about Carbonless AI'}</span>
               </Link>
             </div>
 
             {/* Right: MacBook mockup photo of the actual Carbonless AI chat
-                (public/ai-laptop.png). Its lid swings open once, slowly, when it first scrolls into view (LaptopOpen). */}
+                (public/ai-laptop.webp). Its lid swings open once, slowly, when it first scrolls into view (LaptopOpen). */}
             <div className="relative flex items-center justify-center">
               <div className="relative w-full max-w-[560px]">
                 <LaptopOpen
                   className="relative"
-                  src="/ai-laptop.png"
+                  src="/ai-laptop.webp"
                   alt={lang === 'tr' ? 'Carbonless AI sohbet ekranı — MacBook üzerinde' : 'Carbonless AI chat on a MacBook'}
                 />
               </div>

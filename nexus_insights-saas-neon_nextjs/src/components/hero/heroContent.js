@@ -21,7 +21,7 @@ export const HERO_COPY = {
       sample: 'Sample report: illustrative values',
     },
     ui: {
-      close: 'Close', opens: 'Opens details', earthOpen: 'Enlarge the Earth illustration', earthDialog: 'Earth illustration',
+      close: 'Close', opens: 'Opens details', earthOpen: 'Earth illustration: drag or use the arrow keys to turn it, click to enlarge', earthDialog: 'Earth illustration',
       meaning: 'What it means', includes: 'What is included', examples: 'Examples in a factory', why: 'Why it matters',
     },
     scopes: {
@@ -47,7 +47,7 @@ export const HERO_COPY = {
       sample: 'Örnek rapor: temsili değerler',
     },
     ui: {
-      close: 'Kapat', opens: 'Ayrıntıları açar', earthOpen: 'Dünya görselini büyüt', earthDialog: 'Dünya görseli',
+      close: 'Kapat', opens: 'Ayrıntıları açar', earthOpen: 'Dünya görseli: döndürmek için sürükleyin veya ok tuşlarını kullanın, büyütmek için tıklayın', earthDialog: 'Dünya görseli',
       meaning: 'Ne anlama gelir?', includes: 'Neler dahildir?', examples: 'Fabrikadan örnekler', why: 'Neden önemli?',
     },
     scopes: {

@@ -146,7 +146,7 @@ export default function DashboardSidebar({
               onClick={() => navigate('dashboard')}
               className="flex min-w-0 items-center gap-2.5 max-lg:min-h-11"
             >
-              <Image src="/carbonless.png" alt="Carbonless" width={36} height={36} className="h-9 w-9 object-contain" />
+              <Image src="/carbonless.webp" alt="Carbonless" width={36} height={36} className="h-9 w-9 object-contain" />
               <span className="min-w-0 text-left leading-tight">
                 <span className="block truncate text-[15px] font-bold tracking-tight text-[#0E2A14]">Carbonless</span>
                 <span className="block truncate text-[10px] font-medium text-[#6B7A70]">{tr ? 'Karbon muhasebesi' : 'Carbon accounting'}</span>

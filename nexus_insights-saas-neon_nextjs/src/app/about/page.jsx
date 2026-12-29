@@ -36,11 +36,11 @@ export default function AboutPage() {
                 </Reveal>
               </div>
               <div className="flex items-center justify-center">
-                {/* public/greeen.png: 1261 x 1247, transparent (a loop of trees around a factory, its smoke rising to the top right).
+                {/* public/greeen.webp: 1261 x 1247, transparent (a loop of trees around a factory, its smoke rising to the top right).
                     It fades in and slides in once when it scrolls into view, then floats gently (ArtVisual); on hover it rises a
                     little and grows ~3%. No glow behind it: the page stays pure white. Reduced motion shows it still. */}
                 <ArtVisual
-                  src="/greeen.png"
+                  src="/greeen.webp"
                   natW={1261}
                   natH={1247}
                   cropLeft={0}

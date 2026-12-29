@@ -35,7 +35,7 @@ export default function WorkspacePage() {
       <header className="flex shrink-0 items-center justify-between gap-3 px-4 py-3 border-b border-[#072C0E]/8 bg-white">
         {/* Logo */}
         <a href={dashboardHref} className="flex items-center gap-2 shrink-0">
-          <Image src="/carbonless.png" alt="Carbonless" width={30} height={30} className="h-7 w-7" />
+          <Image src="/carbonless.webp" alt="Carbonless" width={30} height={30} className="h-7 w-7" />
           <span className="hidden sm:block text-[13px] font-bold text-[#072C0E]/70">Carbonless</span>
         </a>
 

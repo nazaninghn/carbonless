@@ -64,7 +64,7 @@ test.describe('the Earth', () => {
     expect(info.src).toContain('globalnew-hero.webp');
     expect([info.nw, info.nh]).toEqual([ART.w, ART.h]);
     expect(info.others.length).toBe(1);
-    expect(info.others[0]).toContain('carbonless.png');                       // the report's logo, the same one as the Header
+    expect(info.others[0]).toContain('carbonless.webp');                       // the report's logo, the same one as the Header
     expect(info.alt).toBe('');                                                 // decorative: the headline carries the meaning
     expect(Math.abs(info.w / info.h - 1)).toBeLessThan(0.005);                 // aspect ratio preserved
     expect(requested.filter(u => /globalnew-hero\.png|herosection|\/earth\.png/.test(u))).toEqual([]);   // nor the 4.4 MB PNG
@@ -281,7 +281,7 @@ test.describe('report preview', () => {
 test.describe('motion', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('the Earth floats (it does not turn), the rings turn, the content fades in', async ({ page }) => {
+  test('the Earth floats (its picture does not turn; the globe inside does, below), the rings turn, the content fades in', async ({ page }) => {
     await open(page);
     const names = (await heroAnims(page)).map(a => a.name);
     expect(names).toContain('hero-earth-float');
@@ -336,6 +336,97 @@ test.describe('motion', () => {
     await expect(page.getByTestId('hero-earth').locator('img')).toHaveJSProperty('complete', true);
     const late = await read();
     early.forEach((b, i) => { expect(Math.abs(b.y - late[i].y)).toBeLessThan(1); expect(Math.abs(b.x - late[i].x)).toBeLessThan(1); });
+  });
+});
+
+test.describe('the turning globe', () => {
+  const lon = async page => Number(await page.getByTestId('hero-globe').getAttribute('data-lon'));
+  const ready = page => expect(page.getByTestId('hero-globe')).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
+  const centre = async page => { const b = await rect(page.getByTestId('hero-earth-btn')); return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
+
+  test.describe('desktop', () => {
+    test.use({ viewport: { width: 1440, height: 900 } });
+
+    test('turns when the page opens, follows a drag without enlarging, and a plain click still enlarges', async ({ page }) => {
+      await open(page);
+      await ready(page);
+      const start = await lon(page);
+      await expect.poll(() => lon(page)).toBeLessThan(start - 1);          // west to east
+      const c = await centre(page);
+      await page.mouse.move(c.x + 80, c.y);
+      await page.mouse.down();
+      await page.mouse.move(c.x + 72, c.y);                                // taken hold of: the opening turn stops
+      const before = await lon(page);
+      await page.mouse.move(c.x - 80, c.y, { steps: 8 });
+      await expect.poll(() => lon(page)).toBeGreaterThan(before + 30);     // dragged to the left: the other way round
+      await page.mouse.up();
+      await expect(page.getByTestId('hero-earth')).toHaveAttribute('data-zoomed', 'false');
+      await page.getByTestId('hero-earth-btn').click();
+      await expect(page.getByTestId('hero-earth')).toHaveAttribute('data-zoomed', 'true');
+    });
+
+    test('comes home to Türkiye after a push, with the flag standing', async ({ page }) => {
+      test.setTimeout(60_000);
+      await open(page);
+      await ready(page);
+      await page.getByTestId('hero-earth-btn').focus();
+      await page.keyboard.press('ArrowLeft');
+      const fromHome = async () => { const d = (await lon(page)) - 6; return Math.abs(d - 360 * Math.round(d / 360)); };
+      await expect.poll(fromHome).toBeGreaterThan(40);
+      await expect.poll(fromHome, { timeout: 40_000 }).toBeLessThan(22);
+      await expect.poll(() => page.locator('.hero-globe-flag').evaluate(el => Number(el.style.opacity))).toBe(1);
+    });
+
+    test('the arrow keys turn it', async ({ page }) => {
+      await open(page);
+      await ready(page);
+      const before = await lon(page);
+      await page.getByTestId('hero-earth-btn').focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect.poll(() => lon(page)).toBeGreaterThan(before + 10);
+    });
+
+    test('reduced motion: the still picture, no canvas and no maps loaded', async ({ page }) => {
+      const maps = [];
+      page.on('request', rq => { if (rq.url().includes('hero-globe-')) maps.push(rq.url()); });
+      await reduceMotion(page);
+      await open(page);
+      await page.waitForTimeout(2000);
+      expect(maps).toEqual([]);
+      await expect(page.getByTestId('hero-globe').locator('canvas')).toHaveCount(0);
+      await expect(page.getByTestId('hero-globe')).toHaveCSS('opacity', '0');
+    });
+
+    test('a map that does not load leaves the picture', async ({ page }) => {
+      await page.route('**/hero-globe-surface.webp', route => route.abort());
+      await open(page);
+      await page.waitForTimeout(2000);
+      await expect(page.getByTestId('hero-globe')).toHaveCSS('opacity', '0');
+      await expect(page.getByTestId('hero-earth').locator('img')).toBeVisible();
+    });
+  });
+
+  test.describe('phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('a sideways swipe turns it; an up/down swipe on it scrolls the page', async ({ page }) => {
+      await open(page);
+      await ready(page);
+      await page.getByTestId('hero-earth-btn').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const cdp = await page.context().newCDPSession(page);
+      const swipe = async (dx, dy) => {
+        const c = await centre(page), at = i => [{ x: c.x - dx / 2 + dx * i / 10, y: c.y - dy / 2 + dy * i / 10 }];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+        for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i) });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      const y0 = await page.evaluate(() => scrollY), before = await lon(page);
+      await swipe(-160, 0);
+      await expect.poll(() => lon(page)).toBeGreaterThan(before + 20);
+      expect(Math.abs(await page.evaluate(() => scrollY) - y0)).toBeLessThan(3);
+      await swipe(0, -200);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 80);
+    });
   });
 });
 

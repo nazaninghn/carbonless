@@ -7,47 +7,41 @@ import '@fontsource-variable/inter';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 import PageTitle from '@/components/PageTitle';
 import SessionIdleGuard from '@/components/SessionIdleGuard';
+import { PAGES, SITE_URL, pageMetadata } from '@/lib/seo';
 
 
+// each public route has its own title, description and address (lib/seo.js); this is the landing page's, and the default
 export const metadata = {
-  title: 'Carbonless — AI-Powered Carbon Calculator Platform',
-  description: 'Measure your carbon footprint with AI guidance. ISO 14064-1 compliant reports, DEFRA, IPCC and Turkish national emission factors, Scope 1-2-3 calculations. Free during beta.',
-  keywords: 'carbon footprint calculator, ISO 14064-1, GHG Protocol, carbon accounting, AI carbon calculator, emission factors, Scope 1 2 3, ESG reporting, Carbonless',
+  metadataBase: new URL(SITE_URL),
+  ...pageMetadata('/'),
   authors: [{ name: 'Carbonless' }],
   creator: 'Carbonless',
-  metadataBase: new URL('https://carbonless.info'),
-  openGraph: {
-    title: 'Carbonless — AI-Powered Carbon Calculator',
-    description: 'Measure, report, and reduce your company\'s carbon footprint with AI. ISO 14064-1 compliant. DEFRA, IPCC and Turkish national emission factors.',
-    type: 'website',
-    siteName: 'Carbonless',
-    locale: 'en_US',
-    images: [{ url: '/carbon-hero.png', width: 800, height: 600, alt: 'Carbonless AI Carbon Calculator' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Carbonless — AI Carbon Calculator',
-    description: 'ISO 14064-1 compliant carbon accounting platform powered by AI.',
-    images: ['/carbon-hero.png'],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  icons: { icon: '/icon-96.png', apple: '/icon-96.png' },
+  robots: { index: true, follow: true },
+};
+
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Carbonless', url: SITE_URL, logo: `${SITE_URL}/carbonless.png` },
+    { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'Carbonless', url: SITE_URL, inLanguage: ['en', 'tr'], publisher: { '@id': `${SITE_URL}/#organization` } },
+    { '@type': 'SoftwareApplication', name: 'Carbonless', url: SITE_URL, applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
+      description: PAGES['/'].description.en, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': `${SITE_URL}/#organization` } },
+  ],
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/carbonless.png" />
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
         {/* Trying General Sans for the hero headline — Fontshare CDN */}
         <link href="https://api.fontshare.com/v2/css?f[]=general-sans@700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-inter antialiased min-h-screen overflow-x-clip">
         <LanguageProvider>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
           <PageTitle />
           <SessionIdleGuard />
           {children}

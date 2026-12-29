@@ -18,7 +18,7 @@ export default function HeroReport({ copy }) {
       <div aria-hidden="true" className="hero-report-sheet">
         <div className="hero-report-top">
           <span className="hero-report-brand">
-            <Image src="/carbonless.png" alt="" width={32} height={32} className="hero-report-logo" />Carbonless
+            <Image src="/carbonless.webp" alt="" width={32} height={32} className="hero-report-logo" />Carbonless
           </span>
           <span className="hero-report-iso">{r.standard}</span>
         </div>
