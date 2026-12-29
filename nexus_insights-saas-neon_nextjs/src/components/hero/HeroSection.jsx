@@ -7,6 +7,7 @@ import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import { HERO_COPY } from './heroContent';
 import { HeroCards, HeroLinks, HeroRings } from './HeroOrbits';
+import HeroGlobe from './HeroGlobe';
 import HeroReport from './HeroReport';
 import ScopePopover from './ScopePopover';
 import useHeroMotion from './useHeroMotion';
@@ -20,7 +21,7 @@ import './hero.css';
 
    The stage (.hero-visual) has a fixed aspect ratio and everything in it is placed in the stage's own units (see
    heroContent.js, STAGE / EARTH), so the Earth, the rings and the connector lines stay aligned at every size and
-   nothing shifts while the image loads. The Earth floats a few pixels and the rings turn (hero.css); all of it pauses
+   nothing shifts while the image loads. The Earth makes one turn, sways about Türkiye and can be dragged round (HeroGlobe), it floats a few pixels and the rings turn (hero.css); all of it pauses
    when the hero is off screen or the tab is hidden (useHeroMotion -> data-hero-motion) and is removed with
    prefers-reduced-motion.
 
@@ -45,6 +46,7 @@ export default function HeroSection() {
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
   }, [zoomed]);
   const openerRef = useRef(null);
+  const earthBtnRef = useRef(null);
 
   // the Scope popover (non-modal): which Scope is open, and the layout it sits in (beside the card / under the row / under the card)
   const visualRef = useRef(null);
@@ -141,9 +143,10 @@ export default function HeroSection() {
                       sizes="(min-width: 1240px) 430px, 90vw"
                       className="block h-auto w-full max-w-none select-none"
                     />
+                    <HeroGlobe motion={motion} hitRef={earthBtnRef} />
                   </div>
                   {/* a round hit area on the globe itself (not its transparent corners), so it never fights the rings or cards */}
-                  <button type="button" data-testid="hero-earth-btn" className="hero-earth-btn" aria-label={t.ui.earthOpen} aria-pressed={zoomed}
+                  <button ref={earthBtnRef} type="button" data-testid="hero-earth-btn" className="hero-earth-btn" aria-label={t.ui.earthOpen} aria-pressed={zoomed}
                     onClick={() => setZoomed(z => !z)} />
                 </div>
               </div>
