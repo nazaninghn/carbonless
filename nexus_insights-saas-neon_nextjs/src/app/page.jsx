@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/LocalLink';
 import { Globe2, Leaf, Brain, Sparkles, BarChart3, Zap, TreePine, Factory, CloudSun, Wind, Flame, Droplets, Truck } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 import Header from '@/components/Header';

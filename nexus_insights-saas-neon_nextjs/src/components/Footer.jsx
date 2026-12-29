@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/LocalLink';
 import Image from 'next/image';
 import { Linkedin } from 'lucide-react';
 import { useLanguage } from '@/lib/i18n/LanguageContext';

@@ -54,7 +54,7 @@ test.describe('touch targets', () => {
     test(`public Header at ${w}: menu and language are 44 x 44 and the bar still fits`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 740 });
       await page.goto('/about');
-      for (const name of [/Open menu/, /Türkçeye geç|Switch to English/]) {
+      for (const name of [/Open menu|Menüyü aç/, /Türkçeye geç|Switch to English/]) {
         const b = await page.getByRole('button', { name }).first().boundingBox();
         expect(b.width).toBeGreaterThanOrEqual(44); expect(b.height).toBeGreaterThanOrEqual(44);
       }

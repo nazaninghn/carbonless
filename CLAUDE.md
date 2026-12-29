@@ -28,6 +28,8 @@ Carbonless helps companies **measure, report, and reduce** their greenhouse-gas 
 ### Frontend routes (`src/app/`)
 `/` (landing), `/about`, `/ai`, `/features`, `/contact`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/join`, `/accept-invite`, `/dashboard` (authenticated app), `/privacy`, `/terms`.
 
+The public pages `/`, `/features`, `/ai`, `/about`, `/contact`, `/privacy`, `/terms` are also served in Turkish under `/tr` (`/tr`, `/tr/features` …): the same component, with Turkish chosen by the address (`src/lib/i18n/routes.js`, `LanguageContext`). Titles, descriptions, canonical and hreflang come from `src/lib/seo.js`. On these pages use `components/LocalLink.jsx` (or `useLocalHref`) for internal links, so that a Turkish address leads to Turkish addresses.
+
 ## Key files — what each one does
 
 Use this so you edit the right file instead of searching blind.

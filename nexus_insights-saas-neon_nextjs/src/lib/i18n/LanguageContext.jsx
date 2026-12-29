@@ -1,20 +1,27 @@
 'use client';
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { translations } from './translations';
+import { LOCALIZED, basePath, isTurkishPath, localizedHref } from './routes';
 import useIsomorphicLayoutEffect from '@/lib/hooks/useIsomorphicLayoutEffect';
 import { setNumberLanguage } from '@/lib/formatNumber';
 
 const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState('en'); // SSR default — English
+  const [chosen, setLanguage] = useState('en'); // SSR default — English
+  // A Turkish address (/tr/…) is Turkish for everyone, on the server too: that is what a search engine reads.
+  const onTurkishPath = isTurkishPath(usePathname() || '/');
+  const language = onTurkishPath ? 'tr' : chosen;
   // Set before the children render, so their numbers use this language.
   setNumberLanguage(language);
 
   // useLayoutEffect fires synchronously after DOM paint but BEFORE the browser
   // repaints — eliminates the flash of wrong language on client hydration.
   useIsomorphicLayoutEffect(() => {
+    // Arriving on a Turkish address: stay in Turkish on the pages that follow, without touching the saved preference.
+    if (isTurkishPath(window.location.pathname)) { setLanguage('tr'); return; }
     try {
       // Only use saved preference if user explicitly chose it (marked with '_explicit' flag).
       // Old code used to save 'tr' as default — we ignore those stale values.
@@ -48,6 +55,12 @@ export function LanguageProvider({ children }) {
   const changeLanguage = useCallback((lang) => {
     if (lang !== 'tr' && lang !== 'en') return;
     setLanguage(lang);
+    // A public page has an address for each language: the address follows the choice, in place (no reload, same scroll).
+    const { pathname, search, hash } = window.location, path = basePath(pathname);
+    if (LOCALIZED.includes(path)) {
+      const next = localizedHref(path, lang);
+      if (next !== pathname) window.history.replaceState(null, '', next + search + hash);
+    }
     try {
       localStorage.setItem('language', lang);
       localStorage.setItem('language_explicit', '1'); // marks that user actively chose this

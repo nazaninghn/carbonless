@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { basePath } from '@/lib/i18n/routes';
 import { PAGES } from '@/lib/seo';
 
 // The browser tab named every page "Carbonless — AI-Powered Carbon
@@ -25,7 +26,7 @@ export default function PageTitle() {
   const { language } = useLanguage();
   useEffect(() => {
     const lang = language === 'tr' ? 'tr' : 'en';
-    const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
+    const path = basePath(pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname);
     const t = TITLES[path] || (path.startsWith('/dashboard') ? TITLES['/dashboard'] : NOT_FOUND);
     const title = PAGES[path] ? PAGES[path].title[lang] : `${t[lang]} · Carbonless`;
     document.documentElement.lang = lang;

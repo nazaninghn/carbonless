@@ -1,6 +1,8 @@
 /* Titles and descriptions of the public pages, in both languages: one place for the server's metadata (pageMetadata, in
    each route's layout.jsx) and for the browser tab, which follows the visitor's language (components/PageTitle.jsx).
-   The server renders English; a page has one address for both languages. */
+   The pages in LOCALIZED have a Turkish address too (/tr/…); each names the other for the search engines (hreflang). */
+import { LOCALIZED, localizedHref } from './i18n/routes';
+
 export const SITE_URL = 'https://www.carbonless.info';     // carbonless.info redirects here
 
 export const PAGES = {
@@ -60,15 +62,18 @@ export const PAGES = {
   },
 };
 
-/* The metadata of one public page: its own title, description, address and share card. */
-export function pageMetadata(path) {
-  const title = PAGES[path].title.en, description = PAGES[path].description.en;
+/* The addresses of a page by language, or undefined when it has only one. */
+export const languagesOf = path => (LOCALIZED.includes(path) ? { en: path, tr: localizedHref(path, 'tr'), 'x-default': path } : undefined);
+
+/* The metadata of one public page in one language: its own title, description, address and share card. */
+export function pageMetadata(path, lang = 'en') {
+  const title = PAGES[path].title[lang], description = PAGES[path].description[lang], url = localizedHref(path, lang);
   const images = [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Carbonless AI Carbon Calculator' }];
   return {
     title,
     description,
-    alternates: { canonical: path },
-    openGraph: { title, description, url: path, type: 'website', siteName: 'Carbonless', locale: 'en_US', images },
+    alternates: { canonical: url, languages: languagesOf(path) },
+    openGraph: { title, description, url, type: 'website', siteName: 'Carbonless', locale: lang === 'tr' ? 'tr_TR' : 'en_US', images },
     twitter: { card: 'summary_large_image', title, description, images: ['/og-image.jpg'] },
   };
 }
