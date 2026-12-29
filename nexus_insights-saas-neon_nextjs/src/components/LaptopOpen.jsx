@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 
 /* -- Laptop that opens once (AI section) --
-   public/ai-laptop.png is one picture of an open MacBook, so it is drawn twice and cut along the hinge line: the
+   public/ai-laptop.webp is one picture of an open MacBook, so it is drawn twice and cut along the hinge line: the
    BASE (the aluminium deck, still) and the LID (screen), which swings up about the hinge like a real lid, with a
    perspective on the wrapper so the foreshortening is natural. It starts nearly closed (-68deg) and opens in 1.8 s with
    a slow start, no overshoot and a soft settle, then stays open. It is triggered the first time the laptop is mostly in

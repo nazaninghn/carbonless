@@ -58,7 +58,7 @@ export default function Header({ wide = false }) {
       <nav ref={menuRef} data-scrolled={scrolled ? 'true' : 'false'} className={`pointer-events-auto relative flex h-14 items-center gap-0.5 rounded-full border border-[#DEFAE1] bg-white/95 px-2 min-[320px]:max-[350px]:px-1 sm:px-3 shadow-[0_8px_30px_rgba(7,44,14,0.10)] backdrop-blur-md transition-[box-shadow,border-color,background-color] duration-300 motion-reduce:transition-none data-[scrolled=true]:border-[#B2F2BB] data-[scrolled=true]:bg-white/90 data-[scrolled=true]:shadow-[0_10px_34px_rgba(7,44,14,0.16)] ${wide ? 'w-full max-w-5xl justify-between' : 'max-w-full'}`}>
         {/* Logo */}
         <Link href="/" className="group flex min-h-11 shrink-0 items-center gap-2 min-[320px]:max-[350px]:gap-1.5 rounded-full px-2 max-[390px]:px-1 sm:px-3 py-1.5 transition-colors hover:bg-[#F1FCF2]">
-          <Image src="/carbonless.png" alt="Carbonless" width={32} height={32} className="h-7 w-7 min-[320px]:max-[350px]:h-6 min-[320px]:max-[350px]:w-6 sm:h-8 sm:w-8 object-contain transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
+          <Image src="/carbonless.webp" alt="Carbonless" width={32} height={32} className="h-7 w-7 min-[320px]:max-[350px]:h-6 min-[320px]:max-[350px]:w-6 sm:h-8 sm:w-8 object-contain transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
           <span className="max-[340px]:hidden text-[15px] min-[320px]:max-[350px]:text-[14px] sm:text-[16px] font-bold tracking-tight text-[#072C0E]">Carbonless</span>
         </Link>
 

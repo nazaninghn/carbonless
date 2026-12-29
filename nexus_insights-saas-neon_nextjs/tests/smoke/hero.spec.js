@@ -64,7 +64,7 @@ test.describe('the Earth', () => {
     expect(info.src).toContain('globalnew-hero.webp');
     expect([info.nw, info.nh]).toEqual([ART.w, ART.h]);
     expect(info.others.length).toBe(1);
-    expect(info.others[0]).toContain('carbonless.png');                       // the report's logo, the same one as the Header
+    expect(info.others[0]).toContain('carbonless.webp');                       // the report's logo, the same one as the Header
     expect(info.alt).toBe('');                                                 // decorative: the headline carries the meaning
     expect(Math.abs(info.w / info.h - 1)).toBeLessThan(0.005);                 // aspect ratio preserved
     expect(requested.filter(u => /globalnew-hero\.png|herosection|\/earth\.png/.test(u))).toEqual([]);   // nor the 4.4 MB PNG

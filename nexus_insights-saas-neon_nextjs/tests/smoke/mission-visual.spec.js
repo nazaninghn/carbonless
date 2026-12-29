@@ -34,7 +34,7 @@ test.describe('Our Mission picture', () => {
       const ib = img.getBoundingClientRect(), bb = box.getBoundingClientRect();
       return { src: decodeURIComponent(img.currentSrc), nw: img.naturalWidth, nh: img.naturalHeight, w: ib.width, h: ib.height, x: ib.x, bx: bb.x, br: bb.right, bw: bb.width, bh: bb.height, x0, x1, clear: clear / (c.width * c.height / 2), alt: img.alt };
     });
-    expect(m.src).toMatch(/\/greeen\.png$/);                                           // the asset in public/, not a copy
+    expect(m.src).toMatch(/\/greeen\.webp$/);                                          // public/greeen.png, saved as WebP
     expect([m.nw, m.nh]).toEqual([1261, 1247]);
     expect(m.clear).toBeGreaterThan(0.3);
     expect(m.x0).toBeGreaterThan(85); expect(m.x0).toBeLessThan(110);                   // the picture has a small empty margin at the left (art x 96-1260); the box shows the whole canvas
@@ -44,7 +44,7 @@ test.describe('Our Mission picture', () => {
     expect(m.x + m.x1 * k).toBeLessThanOrEqual(m.br + 0.5);                              // ...and ends inside it
     expect(Math.abs(m.bw / m.bh - 1261 / 1247)).toBeLessThan(0.01);                      // the box has the picture's own ratio: the whole 1261 x 1247 canvas
     expect(m.alt).toBe('Trees shaped into a circular arrow around an industrial site, with a soft plume of smoke rising');
-    expect(requested.filter(u => /about-img|eco\.png|aboutNEW/.test(u))).toEqual([]);      // the earlier Mission pictures (about-img.png, aboutNEW.png, aboutNEWW.png) and the AI picture are not used here
+    expect(requested.filter(u => /about-img|eco\.(png|webp)|aboutNEW/.test(u))).toEqual([]);      // the earlier Mission pictures (about-img.png, aboutNEW.png, aboutNEWW.png) and the AI picture are not used here
     expect(await page.locator('main img').count()).toBe(1);
   });
 

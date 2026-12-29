@@ -59,7 +59,7 @@
   font-weight: 600;
   letter-spacing: 0.13em;
   line-height: 1.4;
-  color: var(--hero-green);
+  color: #0f7a24;                                 /* the green that is readable at this size (4.5:1) */
 }
 @media (min-width: 480px) { .hero-eyebrow { font-size: 12.5px; letter-spacing: 0.16em; } }
 
@@ -108,7 +108,7 @@
   /* < 1240: the visible stage is 560 x 560 units (a little wider than the column: the globe is the focus) */
   --x0: 119;
   --y0: 10;
-  --sw: min(calc(100cqw + 24px), 560px);
+  --sw: min(calc(100cqw + 24px), 560px, max(300px, calc(100svh - 72px)));   /* on a phone held sideways the whole globe fits under the Header */
   --u: calc(var(--sw) / 560);
   position: relative;
   width: 100%;
@@ -351,8 +351,8 @@
 .hero-report-bar { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
 .hero-report-bar i { display: block; width: 100%; border-radius: 2px 2px 0 0; background: #b9e8c0; }
 .hero-report-bar[data-last="true"] i { background: #119a2e; }
-.hero-report-bar em { margin-top: calc(var(--ru) * 3); font-style: normal; font-size: max(5px, calc(var(--ru) * 5)); color: #7a8980; line-height: 1; white-space: nowrap; }
-.hero-report-sample { margin-top: calc(var(--ru) * 9) !important; text-align: center; font-size: max(6px, calc(var(--ru) * 6.5)); font-style: italic; color: #7a8980; }
+.hero-report-bar em { margin-top: calc(var(--ru) * 3); font-style: normal; font-size: max(5px, calc(var(--ru) * 5)); color: #66756b; line-height: 1; white-space: nowrap; }
+.hero-report-sample { margin-top: calc(var(--ru) * 9) !important; text-align: center; font-size: max(6px, calc(var(--ru) * 6.5)); font-style: italic; color: #66756b; }
 
 /* ---------------------------------------------------------------- scroll cue (leads from the Hero into About) */
 .hero-scroll {

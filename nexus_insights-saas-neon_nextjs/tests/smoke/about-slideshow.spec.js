@@ -10,7 +10,7 @@
  */
 import { test, expect } from '@playwright/test';
 
-const SRCS = ['/about-phone.png', '/about-phone2.png', '/about-phone3.png', '/about-phone4.png'];
+const SRCS = ['/about-phone.webp', '/about-phone2.webp', '/about-phone3.webp', '/about-phone4.webp'];
 
 async function open(page, { lang = 'en', scroll = true } = {}) {
   await page.addInitScript(l => { localStorage.setItem('language', l); localStorage.setItem('language_explicit', '1'); }, lang);

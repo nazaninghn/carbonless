@@ -29,7 +29,7 @@ test.describe('laptop opening', () => {
         baseTransform: getComputedStyle(base).transform, imgs: document.querySelectorAll('[data-testid="laptop"] img').length,
       };
     });
-    expect(info.baseSrc).toContain('ai-laptop.png'); expect(info.lidSrc).toContain('ai-laptop.png');
+    expect(info.baseSrc).toContain('ai-laptop.webp'); expect(info.lidSrc).toContain('ai-laptop.webp');
     expect(info.imgs).toBe(2);
     expect(parseFloat(info.perspective)).toBeGreaterThan(1000);
     expect(info.baseTransform).toBe('none');

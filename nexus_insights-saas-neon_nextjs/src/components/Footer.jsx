@@ -23,7 +23,7 @@ export default function Footer() {
             {/* Brand + tagline + socials */}
             <div className="col-span-2">
               <Link href="/" className="flex min-h-11 items-center gap-2.5">
-                <Image src="/carbonless.png" alt="Carbonless" width={32} height={32} className="h-8 w-8 object-contain" />
+                <Image src="/carbonless.webp" alt="Carbonless" width={32} height={32} className="h-8 w-8 object-contain" />
                 <span className="text-[18px] font-extrabold tracking-tight text-[#072C0E]">Carbonless</span>
               </Link>
               <p className="mt-5 max-w-xs text-[13px] sm:text-[14px] leading-[1.8] text-[#072C0E]/70">
@@ -41,9 +41,9 @@ export default function Footer() {
 
             {/* Product */}
             <div>
-              <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#072C0E]/65">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#072C0E]/65">
                 {lang === 'tr' ? 'Ürün' : 'Product'}
-              </h4>
+              </h3>
               <ul className="mt-5 space-y-3.5 text-[13px] max-lg:mt-2 max-lg:space-y-0 sm:text-[14px]">
                 <li><Link href="/features" className="text-[#072C0E]/70 transition hover:text-[#2ABD41] max-lg:flex max-lg:min-h-11 max-lg:items-center">{lang === 'tr' ? 'Özellikler' : 'Features'}</Link></li>
                 <li><Link href="/ai" className="text-[#072C0E]/70 transition hover:text-[#2ABD41] max-lg:flex max-lg:min-h-11 max-lg:items-center">Carbonless AI</Link></li>
@@ -55,9 +55,9 @@ export default function Footer() {
 
             {/* Company */}
             <div>
-              <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#072C0E]/65">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#072C0E]/65">
                 {lang === 'tr' ? 'Şirket' : 'Company'}
-              </h4>
+              </h3>
               <ul className="mt-5 space-y-3.5 text-[13px] max-lg:mt-2 max-lg:space-y-0 sm:text-[14px]">
                 <li><Link href="/about" className="text-[#072C0E]/70 transition hover:text-[#2ABD41] max-lg:flex max-lg:min-h-11 max-lg:items-center">{lang === 'tr' ? 'Hakkımızda' : 'About Us'}</Link></li>
                 <li><Link href="/contact" className="text-[#072C0E]/70 transition hover:text-[#2ABD41] max-lg:flex max-lg:min-h-11 max-lg:items-center">{lang === 'tr' ? 'İletişim' : 'Contact'}</Link></li>
@@ -68,9 +68,9 @@ export default function Footer() {
 
             {/* Legal */}
             <div>
-              <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#072C0E]/65">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#072C0E]/65">
                 {lang === 'tr' ? 'Yasal' : 'Legal'}
-              </h4>
+              </h3>
               <ul className="mt-5 space-y-3.5 text-[13px] max-lg:mt-2 max-lg:space-y-0 sm:text-[14px]">
                 <li><Link href="/privacy" className="text-[#072C0E]/70 transition hover:text-[#2ABD41] max-lg:flex max-lg:min-h-11 max-lg:items-center">{lang === 'tr' ? 'Gizlilik Politikası' : 'Privacy Policy'}</Link></li>
                 <li><Link href="/terms" className="text-[#072C0E]/70 transition hover:text-[#2ABD41] max-lg:flex max-lg:min-h-11 max-lg:items-center">{lang === 'tr' ? 'Kullanım Koşulları' : 'Terms of Service'}</Link></li>

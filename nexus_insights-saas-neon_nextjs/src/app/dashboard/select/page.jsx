@@ -78,7 +78,7 @@ export default function SelectModePage() {
           page scrolls. */}
       <div className="mb-3 flex w-full max-w-3xl items-center justify-between sm:mb-4 sm:justify-center sm:[@media(min-height:800px)]:mb-6">
         <div className="flex items-center gap-2.5">
-          <Image src="/carbonless.png" alt="Carbonless" width={40} height={40} className="h-9 w-9 object-contain sm:h-10 sm:w-10" />
+          <Image src="/carbonless.webp" alt="Carbonless" width={40} height={40} className="h-9 w-9 object-contain sm:h-10 sm:w-10" />
           <span className="text-[20px] font-bold text-[#072C0E] tracking-tight">Carbonless</span>
         </div>
         <div className="sm:fixed sm:right-5 sm:top-4 sm:z-20">

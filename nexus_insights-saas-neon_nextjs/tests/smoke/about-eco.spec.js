@@ -45,7 +45,7 @@ test.describe('eco.png', () => {
       return { src: decodeURIComponent(img.currentSrc), nw: img.naturalWidth, nh: img.naturalHeight, w: ib.width, h: ib.height, x: ib.x, bx: bb.x, bw: bb.width, bh: bb.height, x0, x1, clearFrac: clear / (c.width * c.height / 2),
                imgsInSection: document.querySelectorAll('main section:first-of-type img').length, laptop: !!document.querySelector('[data-testid="laptop"]'), oldImg: document.querySelectorAll('img[src*="ai-img"]').length, alt: img.alt };
     });
-    expect(m.src).toContain('eco.png');
+    expect(m.src).toContain('eco.webp');
     expect([m.nw, m.nh]).toEqual([1536, 1024]);
     expect(m.clearFrac).toBeGreaterThan(0.3);                                // real transparency
     expect(m.x0).toBeGreaterThan(280); expect(m.x0).toBeLessThan(320);       // the left ~19% of the canvas is empty (this is what the box leaves out)
@@ -146,7 +146,7 @@ test.describe('eco.png', () => {
 
   test('no layout shift while the picture loads: the box, the text and the page stay put', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.route(/eco\.png/, async route => { await new Promise(r => setTimeout(r, 4000)); await route.continue(); });
+    await page.route(/eco\.webp/, async route => { await new Promise(r => setTimeout(r, 4000)); await route.continue(); });
     await page.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
     await open(page);
     await page.evaluate(() => document.fonts.ready);
@@ -188,10 +188,10 @@ test.describe('landing: About and AI plain white (with the laptop), and no eco.p
         });
         // placement: eco.png appears nowhere on the landing page; the laptop is in the AI section (not in the Hero); the Hero keeps its Earth (and the report's logo)
         expect(bg.eco).toBe(0);
-        expect(requested.filter(u => /eco\.png/.test(u))).toEqual([]);
+        expect(requested.filter(u => /eco\.webp/.test(u))).toEqual([]);
         expect(bg.laptopInAi).toBe(true); expect(bg.laptopInHero).toBe(false);
-        expect(bg.laptopSrc.length).toBe(2); for (const src of bg.laptopSrc) expect(src).toContain('ai-laptop.png');
-        expect(bg.heroImgs.length).toBe(2); expect(bg.heroImgs[0]).toContain('globalnew-hero.webp'); expect(bg.heroImgs[1]).toContain('carbonless.png'); expect(bg.earth).toBe(true);   // the Earth, and the Carbonless logo on the sample report
+        expect(bg.laptopSrc.length).toBe(2); for (const src of bg.laptopSrc) expect(src).toContain('ai-laptop.webp');
+        expect(bg.heroImgs.length).toBe(2); expect(bg.heroImgs[0]).toContain('globalnew-hero.webp'); expect(bg.heroImgs[1]).toContain('carbonless.webp'); expect(bg.earth).toBe(true);   // the Earth, and the Carbonless logo on the sample report
         expect(bg.phone).toBe(4);                                                          // the About slideshow is untouched
 
         // backgrounds
